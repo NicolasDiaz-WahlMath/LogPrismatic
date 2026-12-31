@@ -1,0 +1,23 @@
+# Log prisms and logarithmic prismatic crystals, see README.md. Only Mathlib and Tau Ceti are imported.
+name = "LogPrismatic"
+defaultTargets = ["LogPrismatic"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+pp.unicode.fun = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.38.0-rc2"
+
+# A snapshot of Tau Ceti that uses the same Mathlib. It publishes compiled files for such snapshots.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "main-2026-12-30"
+
+[[lean_lib]]
+name = "LogPrismatic"

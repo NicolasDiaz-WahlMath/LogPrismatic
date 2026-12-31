@@ -1,0 +1,55 @@
+# LogPrismatic
+
+A Lean 4 library on log prisms and logarithmic prismatic crystals. It is built on [Mathlib](https://github.com/leanprover-community/mathlib4) and [Tau Ceti](https://github.com/TauCetiProject/TauCeti), and uses Tau Ceti's δ-rings, prisms and prelog prisms. If all log structures are trivial, the theory is the one without log structures.
+
+The statements and proofs are written out in [`proofs.md`](proofs.md), with the name of the Lean theorem for each of them. The mathematics follows Koshikawa, Bhatt–Scholze and Du–Liu–Moon–Shimizu; precise references are given there.
+
+## What is proved in Lean
+
+There is no `sorry`, and only the three standard axioms of Lean are used.
+
+| Section of `proofs.md` | Content | Main names |
+|---|---|---|
+| 1, 2 | log rings, the associated log ring, δ_log on it; the category of prelog prisms, strict maps, flat base change | `IsLogRing`, `DeltaLogStructure.existsUnique_logification`, `PrelogPrismCat`, `PrelogPrism.flatBaseChange` |
+| 5 | the flat topology on any category with a functor to bounded prisms; prismatic crystals, vector bundles and F-crystals, and their description by descent data | `flatTopology`, `PrismaticCrystal`, `PrismaticFCrystal`, `PrismaticFCrystal.cech` |
+| 5.1 | over a bounded prism, a module that is flat modulo every power of (p, I) is completely flat | `Prism.IsBounded.isCompletelyFlatModule_iff` |
+| 6 | log prisms over a chart P → R; independence of the chart | `ChartedLogPrism`, `ChartedLogPrism.isEquivalence_restrict` |
+| 7 | adjoining elements with prescribed δ to a bounded prism is free modulo every power of (p, I), with a basis; crystals on the log site over a chart are modules with descent data, for example over the Breuil–Kisin prism | `BoundedPrismCat.exists_isUniversalSolution`, `ChartedLogPrism.IsFramed.fCrystalEquivalence`, `Prism.isFramed_breuilKisin_log` |
+| 8 | log structures as sheaves on the étale site of Spf A, and the comparison with charts | `SheafLogPrism.toCharted` |
+| 9 | the log site of a ring with any log structure; étale descent for crystals; no global chart is needed | `LogPrismOver`, `LogPrismOver.isEquivalence_fCrystalToDatum` |
+
+Each definition has a test that would fail if the definition were wrong (folder `LogPrismatic/Examples`).
+
+## What is only on paper
+
+- The comparison with the site of Du–Liu–Moon–Shimizu, and formal schemes that are not affine (8.10(b), 9.10(b), 9.14).
+- Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
+- Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
+- Cohomology: the vanishing of higher cohomology on bounded prisms, the Čech complexes that compute the cohomology of crystals, and relative log sites (section 10).
+
+Not contained at all: comparisons with étale, crystalline and de Rham cohomology, and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
+
+## How it was made
+
+The Lean code and `proofs.md` were written by Claude, an AI model of Anthropic, in work directed by Nicolas Diaz-Wahl. Lean checks the proofs, but not that the definitions are the intended ones. This is what the tests and the references are for. Corrections are welcome.
+
+## Relation to Tau Ceti
+
+This is not a repository of the Tau Ceti project, and that project has not reviewed it. The library uses Tau Ceti's namespace `TauCeti`, its names and its layout of folders, so that parts of it can be offered there without rewriting. The tables in `proofs.md` name the item of Tau Ceti's roadmaps that each file belongs to. Where Tau Ceti has a definition or theorem, it is used and not repeated.
+
+## Build
+
+Lean is installed with [elan](https://github.com/leanprover/elan).
+
+```sh
+lake exe cache get                                   # compiled Mathlib
+lake cache get --package=TauCeti --mappings-only     # compiled Tau Ceti
+lake build --wfail                                   # warnings are errors
+lake env lean scripts/Axioms.lean                    # checks the axioms
+```
+
+The versions of Lean, Mathlib and Tau Ceti are fixed in `lean-toolchain` and `lakefile.toml`.
+
+## License
+
+Apache 2.0, see [`LICENSE`](LICENSE). It is the license of Mathlib and Tau Ceti.

@@ -1,0 +1,41 @@
+name: Lean
+
+# Changes to Markdown files alone do not start a build.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: lean-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Mathlib and Tau Ceti nearly fill the disk of the runner, so remove preinstalled software that is not used here.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+      - uses: actions/checkout@v4
+      # Installs Lean and downloads the compiled files of Mathlib.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build
+        run: |
+          lake cache get --package=TauCeti --mappings-only
+          lake build --wfail
+      - name: Check axioms
+        run: lake env lean scripts/Axioms.lean
