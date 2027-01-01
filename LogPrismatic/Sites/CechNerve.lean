@@ -184,6 +184,14 @@ theorem d_naturality {F F' : 𝒟 ⥤ AddCommGrpCat.{t}} (φ : F ⟶ F') {n : �
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_zsmul, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, φ.naturality]
 
+/-- The differential is compatible with maps of nerves. -/
+theorem map_d {S' : 𝒟} {r' : ∀ ⦃Z : 𝒟⦄, (S' ⟶ Z) → (S' ⟶ Z) → Prop} {T' : CechNerve S' r'} {h : ∀ n, T.obj n ⟶ T'.obj n}
+    (hδ : ∀ {n} (i : Fin (n + 2)), T.δ i ≫ h (n + 1) = h n ≫ T'.δ i) {n : ℕ} (x : F.obj (T.obj n)) :
+    F.map (h (n + 1)) (T.d F n x) = T'.d F n (F.map (h n) x) := by
+  rw [d_apply, d_apply, map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [map_zsmul, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← F.map_comp, ← F.map_comp, hδ]
+
 end CechNerve
 
 namespace PushoutNerve
