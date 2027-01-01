@@ -22,6 +22,7 @@ Let `S` be a covering object of a site whose self-coproducts have no cohomology 
 ## Main results
 
 * `CoproductNerve.d_zero_eq_zero_iff`: the cocycles in degree `0` are the elements with the same image under all maps.
+* `CoproductNerve.d_one_eq_zero`, `CoproductNerve.not_exists_d_zero_eq`: cocycles in degree `1` given by pairs of maps.
 * `SectionsIso.cohomologyZeroEquiv`: the cohomology in degree `0`.
 * `SectionsIso.initialEquiv`, `SectionsIso.subsingleton_H_of_isInitial`: the cohomology if there is an initial object.
 * `CoproductNerve.mapFunctorHomologyEquiv`: the Čech complexes of `F` and of `E ⋙ F`.
@@ -57,6 +58,44 @@ theorem d_zero_eq_zero_iff {S : 𝒟} (T : CoproductNerve S) {F : 𝒟 ⥤ AddCo
     obtain rfl := Fin.fin_one_eq_zero i
     rw [CechNerve.ι_δ_assoc]; exact T.ι_desc _ _ 0
   rw [← h0, ← h1, F.map_comp, F.map_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, h]
+
+section Pair
+
+variable {S : 𝒟} (T : CoproductNerve S) {F : 𝒟 ⥤ AddCommGrpCat.{t}} (c : ∀ {Z : 𝒟}, (S ⟶ Z) → (S ⟶ Z) → F.obj Z)
+  (hc : ∀ {Z Z' : 𝒟} (f : Z ⟶ Z') (a b : S ⟶ Z), F.map f (c a b) = c (a ≫ f) (b ≫ f))
+
+include hc in
+/-- **Cocycles in degree `1`**: a function on pairs of maps out of `S` that is natural and additive. -/
+theorem d_one_eq_zero (hc' : ∀ {Z : 𝒟} (a₀ a₁ a₂ : S ⟶ Z), c a₀ a₁ + c a₁ a₂ = c a₀ a₂) : CechNerve.d T F 1 (c (T.ι 1 0) (T.ι 1 1)) = 0 := by
+  have h (i : Fin 3) : F.map (CechNerve.δ T i) (c (T.ι 1 0) (T.ι 1 1)) = c (T.ι 2 (i.succAbove 0)) (T.ι 2 (i.succAbove 1)) :=
+    (hc _ _ _).trans (congrArg₂ c (T.ι_δ i 0) (T.ι_δ i 1))
+  refine (CechNerve.d_apply T F _).trans ?_
+  rw [Fin.sum_univ_three, h, h, h]
+  change (-1 : ℤ) ^ 0 • c (T.ι 2 1) (T.ι 2 2) + (-1 : ℤ) ^ 1 • c (T.ι 2 0) (T.ι 2 2) + (-1 : ℤ) ^ 2 • c (T.ι 2 0) (T.ι 2 1) = 0
+  rw [← hc' (T.ι 2 0) (T.ι 2 1) (T.ι 2 2)]
+  simp
+
+include hc in
+/-- Such a cocycle is not a coboundary if its value is not zero on two maps that induce the same map on `F`. -/
+theorem not_exists_d_zero_eq {Z : 𝒟} {a b : S ⟶ Z} (h : F.map a = F.map b) (h0 : c a b ≠ 0) :
+    ¬∃ y, CechNerve.d T F 0 y = c (T.ι 1 0) (T.ι 1 1) := by
+  rintro ⟨y, hy⟩
+  let r : T.obj 0 ⟶ S := T.desc (fun _ ↦ 𝟙 S) fun _ _ ↦ trivial
+  let l : T.obj 1 ⟶ Z := T.desc ![a, b] fun _ _ ↦ trivial
+  have hl (i : Fin 2) : T.ι 1 i ≫ l = ![a, b] i := T.ι_desc _ _ i
+  have hr : T.ι 0 0 ≫ r = 𝟙 S := T.ι_desc _ _ 0
+  have h1 : CechNerve.δ T 0 ≫ l = r ≫ b := T.hom_ext (fun _ _ ↦ trivial) fun i ↦ by
+    obtain rfl := Fin.fin_one_eq_zero i
+    rw [CechNerve.ι_δ_assoc, reassoc_of% hr]; exact hl 1
+  have h2 : CechNerve.δ T 1 ≫ l = r ≫ a := T.hom_ext (fun _ _ ↦ trivial) fun i ↦ by
+    obtain rfl := Fin.fin_one_eq_zero i
+    rw [CechNerve.ι_δ_assoc, reassoc_of% hr]; exact hl 0
+  refine h0 ?_
+  have h3 : F.map l (c (T.ι 1 0) (T.ι 1 1)) = c a b := (hc _ _ _).trans (congrArg₂ c (hl 0) (hl 1))
+  rw [← h3, ← hy, CechNerve.d_zero_apply, map_sub, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← F.map_comp, ← F.map_comp,
+    h1, h2, F.map_comp, F.map_comp, h, sub_self]
+
+end Pair
 
 /-- The self-coproducts of an initial object. -/
 def ofIsInitial {X₀ : 𝒟} (h₀ : IsInitial X₀) : CoproductNerve X₀ where
