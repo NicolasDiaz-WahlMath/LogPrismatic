@@ -22,7 +22,7 @@ Each definition has a test that would fail if the definition were wrong (folder 
 
 ## What is only on paper
 
-- The comparison with the site of Du–Liu–Moon–Shimizu, and formal schemes that are not affine (8.10(b), 9.10(b), 9.14).
+- Formal schemes that are not affine, étale descent over them, and the comparison with the strict site of Du–Liu–Moon–Shimizu (section 11; also 8.10(b), 9.10(b), 9.14).
 - Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
 - Cohomology: the vanishing of higher cohomology on bounded prisms, the Čech complexes that compute the cohomology of crystals, and relative log sites (section 10).
