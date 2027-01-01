@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Nicolas Diaz-Wahl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Nicolas Diaz-Wahl
+Authors: Nicolas Diaz-Wahl, Claude
 -/
 module
 
