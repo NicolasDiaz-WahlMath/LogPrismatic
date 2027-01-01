@@ -12,7 +12,7 @@ There is no `sorry`, and only the three standard axioms of Lean are used.
 |---|---|---|
 | 1, 2 | log rings, the associated log ring, δ_log on it; the category of prelog prisms, strict maps, flat base change | `IsLogRing`, `DeltaLogStructure.existsUnique_logification`, `PrelogPrismCat`, `PrelogPrism.flatBaseChange` |
 | 5 | the flat topology on any category with a functor to bounded prisms; prismatic crystals, vector bundles and F-crystals, and their description by descent data | `flatTopology`, `PrismaticCrystal`, `PrismaticFCrystal`, `PrismaticFCrystal.cech` |
-| 5.1 | over a bounded prism, a module that is flat modulo every power of (p, I) is completely flat | `Prism.IsBounded.isCompletelyFlatModule_iff` |
+| 5.1 | over a bounded prism, a (p, I)-adically complete module that is flat modulo every power of (p, I) is completely flat | `Prism.IsBounded.isCompletelyFlatModule_iff` |
 | 6 | log prisms over a chart P → R; independence of the chart | `ChartedLogPrism`, `ChartedLogPrism.isEquivalence_restrict` |
 | 7 | adjoining elements with prescribed δ to a bounded prism is free modulo every power of (p, I), with a basis; crystals on the log site over a chart are modules with descent data, for example over the Breuil–Kisin prism | `BoundedPrismCat.exists_isUniversalSolution`, `ChartedLogPrism.IsFramed.fCrystalEquivalence`, `Prism.isFramed_breuilKisin_log` |
 | 8 | log structures as sheaves on the étale site of Spf A, and the comparison with charts | `SheafLogPrism.toCharted` |

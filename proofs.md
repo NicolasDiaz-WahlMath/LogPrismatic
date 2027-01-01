@@ -802,7 +802,7 @@ Differences between Lean and the text. None of them weakens a statement.
 - *6.10(b)* is proved for the functor N ↦ N ×_{N̄} P, which is easier to define. F is given on objects, with the isomorphism X ≅ F(X) ×_{N̄} P.
 - *6.11* is proved for a map of charts (R, P) → (R′, P′) that is strict and an isomorphism on the rings. This contains the text, where R = R′. The comparison uses that f^* and f^♯ commute with the functor of 6.10(b), instead of F∘f^* ≅ f^♯∘F.
 
-*Replacing parts of this section (G9).* When Tau Ceti has log prisms with sheaves, 6.10 is the statement that connects them with 𝒞(R, P). The later stages use only 6.4, 6.6, 6.8 and 6.11, and not the construction in 6.3.
+*Replacing parts of this section.* When Tau Ceti has log prisms with sheaves, 6.10 is the statement that connects them with 𝒞(R, P). The later stages use only 6.4, 6.6, 6.8 and 6.11, and not the construction in 6.3.
 
 *What is left to stage 5.* An object S over which every other object has a cover, its self-coproducts, and their flatness. By 6.8(b) a map from a split object to X consists of a map of prisms over R and a homomorphism v: P → 1 + I. So for S on a prism (A, I) with P = ℕ^N, the self-coproduct has to be a prismatic envelope of A ⊗ A with the units v_j adjoined. This is section 7.
 
@@ -1101,7 +1101,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *7.8.* The first version of the proof lifted along T/Jⁿ → T/(I_T + Jⁿ) and needed p ∈ 𝔞 and a finitely generated ideal. The statement above has fewer assumptions.
 - *7.9.* The examples are stated over R = A/I, for the prism (A, I). For example, item 3 is over ℤ_p⟦q − 1⟧/[p]_q.
 
-*Replacing parts of this section (G9).* 7.1 is the only statement on envelopes, and 7.5 to 7.10 use only (a) to (d) of it. Tau Ceti has general prismatic envelopes, without a statement on flatness. When it has the flatness of [BS, 3.13], this replaces 7.2 and 7.3 for finite N, except for the basis in (b). The theorems here use only that the map is a cover. The basis itself is used in item 5 of 7.9 and in the tests.
+*Replacing parts of this section.* 7.1 is the only statement on envelopes, and 7.5 to 7.10 use only (a) to (d) of it. Tau Ceti has general prismatic envelopes, without a statement on flatness. When it has the flatness of [BS, 3.13], this replaces 7.2 and 7.3 for finite N, except for the basis in (b). The theorems here use only that the map is a cover. The basis itself is used in item 5 of 7.9 and in the tests.
 
 *What is left to stages 6 and 7.* The site here depends on a chart, and its objects have log structures only on global sections. Stage 6 defines log structures as sheaves on Spf A and compares them with 𝒞(R, P), which is section 8. Stage 7 removes the chart, which is section 9: locally on R there is a chart, 6.11 and 8.11 show that the categories do not depend on it, and descent along covers of R glues them. Cohomology is section 10.
 
@@ -1401,7 +1401,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *8.11.* The first version of the proof lifted R_i → C_1 to C/IC, which step 0 makes unnecessary.
 - *8.12* follows in Lean from 6.7 and 8.8.
 
-*Replacing parts of this section (G9).* 8.8 uses the site only through 8.2, 8.3 and the pushouts in E(A, I). So any other category of prisms over (A, I) with these properties would do, for example the flat prisms over (A, I), up to questions of size. When Tau Ceti has the étale site of Spf A and log structures on it, only 8.1(c) and 8.2 have to be compared with it. Associated sheaves are used only through (L1), (L2) and the universal property; their existence is taken from Mathlib in one theorem, `exists_isLocallyBijective`. `Flat/Cocycle.lean`, `DeltaRing/EtaleCompletion.lean`, `Log/LocalStrict.lean` and `Crystal/Equivalence.lean` do not mention log prisms and can be offered on their own.
+*Replacing parts of this section.* 8.8 uses the site only through 8.2, 8.3 and the pushouts in E(A, I). So any other category of prisms over (A, I) with these properties would do, for example the flat prisms over (A, I), up to questions of size. When Tau Ceti has the étale site of Spf A and log structures on it, only 8.1(c) and 8.2 have to be compared with it. Associated sheaves are used only through (L1), (L2) and the universal property; their existence is taken from Mathlib in one theorem, `exists_isLocallyBijective`. `Flat/Cocycle.lean`, `DeltaRing/EtaleCompletion.lean`, `Log/LocalStrict.lean` and `Crystal/Equivalence.lean` do not mention log prisms and can be offered on their own.
 
 *What is left to stage 7.* Log structures on Spf R that have a chart only étale locally, and the log site for them. By 8.8 and 8.11 the results of section 7 apply on the members of an étale cover of R, and one needs descent of crystals along it. It also has to be decided whether objects as in test 2, without a global chart on A, are allowed. All of this is section 9.
 
@@ -1712,7 +1712,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *9.9.* Crystals with descent datum are stated on the categories of the pairs of an object X of 𝒞(R, 𝓛) and one, two or three maps R′ → A_X/I_X. That these are 𝒞(R′, 𝓛′), 𝒞(R″, 𝓛″) and 𝒞(R‴, 𝓛‴) is proved separately.
 - *9.11.* The first version of the proof restricted the framed objects S_i to étale R_i-algebras. With step 1 this is not necessary. The description of a crystal by modules N_i over the rings of the single S_i is not spelled out. In Lean a crystal is a module over ∏ A_{S_i} with a descent datum over the rings of S^(1) and S^(2). The coproduct of two products is computed in `LogPrismOver.existsUnique_of_isLimit_prod`, which gives S^(1) = ∏ S_{ij}.
 
-*Replacing parts of this section (G9).* 9.1 mentions no log structures and can be offered on its own, and so can the folder `Etale/`, which mentions prisms only in comments. When Tau Ceti has the étale site of a formal scheme, it has to be shown to be an `EtaleGeometry`, in one place. Inverse images are used only through 9.3(b) to (f).
+*Replacing parts of this section.* 9.1 mentions no log structures and can be offered on its own, and so can the folder `Etale/`, which mentions prisms only in comments. When Tau Ceti has the étale site of a formal scheme, it has to be shown to be an `EtaleGeometry`, in one place. Inverse images are used only through 9.3(b) to (f).
 
 ## 10. Cohomology
 
