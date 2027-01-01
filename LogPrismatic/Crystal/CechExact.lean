@@ -6,6 +6,8 @@ Authors: Nicolas Diaz-Wahl, Claude
 module
 
 public import LogPrismatic.Crystal.Extension
+public import LogPrismatic.Crystal.VectorBundle
+public import LogPrismatic.Sites.NerveLimit
 public import LogPrismatic.Sites.NerveBaseChange
 import LogPrismatic.Pullback.Flat
 
@@ -25,6 +27,8 @@ base change is faithfully flat, the original sequence is exact.
 
 * `IsBaseChangeMap.exact_iff`, `IsBaseChangeMap.exact`: base change and exactness.
 * `OModule.IsCrystal.isResolution`: **exactness for crystals**.
+* `OModule.Reductions.isResolution`, `OModule.IsVectorBundle.isResolution`: the same for complete modules whose reductions form a crystal, such as
+  vector bundles (`proofs.md`, 10.4 (b) and (c)).
 
 ## Tau Ceti
 
@@ -162,5 +166,46 @@ theorem OModule.IsCrystal.isResolution {K : MorphismProperty 𝒟} (HK : IsCover
     (fun n ↦ IsBaseChangeMap.of_isPushout (hQ n).flip (hw n) (hM (h n))) (fun x ↦ ?_) (fun n x ↦ ?_) (HK.faithfullyFlat f hf) h1
   · exact (M.map_comp _ _ x).symm.trans ((congrArg (fun a ↦ M.map a x) (sq' 0).w).trans (M.map_comp _ _ x))
   · exact (congrArg (M.map (h (n + 1))) (T.linearD_apply M x)).trans ((CechNerve.map_d T M.toAb hδ x).trans (T'.linearD_apply M _).symm)
+
+/-- Every cover has a Čech nerve of covers. -/
+theorem IsAdicCoverClass.exists_pushoutNerve {J : IdealOn 𝒪} {K : MorphismProperty 𝒟} [K.IsStableUnderComposition] (HK : IsAdicCoverClass J K)
+    {X Y : 𝒟} {f : X ⟶ Y} (hf : K f) : ∃ T : PushoutNerve f, ∀ n, K (T.base n) :=
+  PushoutNerve.exists_of_isPushout (fun f g hf ↦ let ⟨B, h, i, sq, hi, _⟩ := HK.exists_isPushout f g hf; ⟨B, h, i, sq, hi⟩) hf
+
+/-- **The Čech complex of a complete module is exact**, if its reductions form a crystal (`proofs.md`, 10.4 (b) and (c)). -/
+theorem OModule.Reductions.isResolution {J : IdealOn 𝒪} {K : MorphismProperty 𝒟} (HK : IsAdicCoverClass J K) {F : OModule 𝒪}
+    {G : OModule J.truncate} (R : Reductions J F G) (hG : IsCrystal J.truncate G) [∀ X, IsAdicComplete (J.ideal X) (F.obj X)] {X Y : 𝒟}
+    {f : X ⟶ Y} (hf : K f) (T : PushoutNerve f) (hT : ∀ n, K (T.base n)) : T.IsResolution F.toAb := by
+  let G' (n : ℕ) : OModule (J.level n) := (OModule.restrict (Prod.sectL 𝒟 (Opposite.op n))).obj G
+  let φ (n : ℕ) : F.toAb ⟶ (G' n).toAb :=
+    { app := fun Z ↦ AddCommGrpCat.ofHom (R.ρ Z (Opposite.op n)).toAddMonoidHom
+      naturality := fun Z Z' a ↦ by
+        ext x
+        exact (R.map_ρ (p := (Z, Opposite.op n)) (p' := (Z', Opposite.op n)) ⟨a, 𝟙 _⟩ x).symm }
+  have hρ {n m : ℕ} (h : m ≤ n) (Z : 𝒟) (x : F.obj Z) := (R.value Z).map_ρ (n := Opposite.op n) (m := Opposite.op m) (homOfLE h).op x
+  refine .of_limit φ (fun n Z ↦ ?_) (fun n Z x hx ↦ ?_) (fun Z x hx ↦ ?_) (fun Z x hx ↦ ?_)
+    fun n ↦ (hG.restrict (Prod.sectL 𝒟 (Opposite.op n))).isResolution (HK.level n) hf T hT
+  · exact ((isBaseChangeMap_iff_of_surjective (J.quot_surjective Z _)).mp (R.isBaseChangeMap Z (Opposite.op n))).1
+  · exact (hρ n.le_succ Z x).symm.trans ((congrArg _ hx).trans (map_zero _))
+  · exact (R.value Z).ext fun n ↦ (hx n.unop).trans (map_zero _).symm
+  · have h1 (m k : ℕ) : R.ρ Z (Opposite.op m) (x (m + k)) = R.ρ Z (Opposite.op m) (x m) := by
+      induction k with
+      | zero => rfl
+      | succ k ih =>
+        refine Eq.trans ?_ ih
+        exact (hρ (Nat.le_add_right m k) Z _).symm.trans ((congrArg _ (hx (m + k))).trans (hρ (Nat.le_add_right m k) Z _))
+    obtain ⟨y, hy, -⟩ := (R.value Z).existsUnique (fun n ↦ R.ρ Z n (x n.unop)) fun {n m} e ↦ by
+      obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le (leOfHom e.unop)
+      refine ((R.value Z).map_ρ e _).trans ?_
+      change R.ρ Z m (x n.unop) = R.ρ Z m (x m.unop)
+      rw [hk]
+      exact h1 m.unop k
+    exact ⟨y, fun n ↦ hy (Opposite.op n)⟩
+
+/-- **The Čech complex of a crystal in vector bundles is exact** (`proofs.md`, 10.4 (b)). -/
+theorem OModule.IsVectorBundle.isResolution {J : IdealOn 𝒪} [J.IsComplete] {K : MorphismProperty 𝒟} (HK : IsAdicCoverClass J K) {F : OModule 𝒪}
+    (hF : F.IsVectorBundle) {X Y : 𝒟} {f : X ⟶ Y} (hf : K f) (T : PushoutNerve f) (hT : ∀ n, K (T.base n)) : T.IsResolution F.toAb :=
+  have (X : 𝒟) : IsAdicComplete (J.ideal X) (F.obj X) := VectorBundle.isAdicComplete_obj J ⟨F, hF⟩ X
+  (reductions J F).isResolution HK ((hF.isCrystal.restrict _).baseChange J.toTruncate) hf T hT
 
 end TauCeti
