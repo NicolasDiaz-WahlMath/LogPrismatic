@@ -21,6 +21,7 @@ Let `… ⟶ K₁ ⟶ K₀` be a chain complex in an abelian category that is ex
 
 * `ChainComplex.cocycles K F n`: the maps `Kₙ ⟶ F` that vanish on `Kₙ₊₁`.
 * `ChainComplex.cocycleClass`: the class of such a map.
+* `ChainComplex.opcyclesIso`: `K.opcycles 0 ≅ Q` for a right exact augmentation `K₀ ⟶ Q`.
 
 ## Main results
 
@@ -68,6 +69,15 @@ private noncomputable def desc {n : ℕ} (f : cocycles K F n) : K.opcycles n ⟶
 
 @[reassoc (attr := simp)]
 private theorem p_desc {n : ℕ} (f : cocycles K F n) : K.pOpcycles n ≫ desc f = f.1 := K.p_descOpcycles _ _ _ _
+
+/-- A right exact augmentation `K₀ ⟶ Q` identifies `Q` with the cokernel of `K₁ ⟶ K₀`. -/
+noncomputable def opcyclesIso {Q : C} {ε : K.X 0 ⟶ Q} [Epi ε] {h0 : K.d 1 0 ≫ ε = 0} (hε : (ShortComplex.mk _ _ h0).Exact) :
+    K.opcycles 0 ≅ Q := (K.opcyclesIsCokernel 1 0 (by simp)).coconePointUniqueUpToIso hε.gIsCokernel
+
+@[reassoc (attr := simp)]
+theorem p_opcyclesIso_hom {Q : C} {ε : K.X 0 ⟶ Q} [Epi ε] {h0 : K.d 1 0 ≫ ε = 0} (hε : (ShortComplex.mk _ _ h0).Exact) :
+    K.pOpcycles 0 ≫ (opcyclesIso hε).hom = ε :=
+  IsColimit.comp_coconePointUniqueUpToIso_hom (K.opcyclesIsCokernel 1 0 (by simp)) _ WalkingParallelPair.one
 
 variable [HasExt.{w} C] (hK : ∀ n, K.ExactAt (n + 1))
 
