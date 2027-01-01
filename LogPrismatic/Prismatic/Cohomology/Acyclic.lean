@@ -125,12 +125,12 @@ end IsCoverAcyclic
 
 section ToSheaf
 
-variable {𝒞 : Type (u + 1)} [Category.{u} 𝒞] {U : 𝒞 ⥤ BoundedPrismCat.{u} p} [HasFlatPushouts U] [HasFiniteProducts 𝒞] [PreservesFiniteProducts U]
+variable {𝒞 : Type (u + 1)} [Category.{v} 𝒞] {U : 𝒞 ⥤ BoundedPrismCat.{u} p} [HasFlatPushouts U] [HasFiniteProducts 𝒞] [PreservesFiniteProducts U]
   [HasEpiProjections U] {F : 𝒞 ⥤ AddCommGrpCat.{u}} (hF : IsCoverAcyclic U F)
 
 /-- **The sheaf of abelian groups** given by `F`, with values in the universe of the objects of `𝒞`, in which its cohomology is defined. -/
-def IsCoverAcyclic.toSheaf : Sheaf (flatTopology U) AddCommGrpCat.{u + 1} :=
-  ⟨unopUnop 𝒞 ⋙ F ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u}, by
+def IsCoverAcyclic.toSheaf : Sheaf (flatTopology U) AddCommGrpCat.{max (u + 1) v} :=
+  ⟨unopUnop 𝒞 ⋙ F ⋙ AddCommGrpCat.uliftFunctor.{max (u + 1) v, u}, by
     rw [Presheaf.isSheaf_iff_isSheaf_forget _ _ (forget AddCommGrpCat), isSheaf_iff_isSheaf_of_type]
     exact Presieve.isSheaf_comp_uliftFunctor _ hF.isSheaf⟩
 
@@ -138,6 +138,20 @@ def IsCoverAcyclic.toSheaf : Sheaf (flatTopology U) AddCommGrpCat.{u + 1} :=
 def IsCoverAcyclic.sectionsIso : SectionsIso F hF.toSheaf where
   equiv _ := AddEquiv.ulift.symm
   map_equiv _ _ := rfl
+
+/-- The cohomology in positive degrees on an object vanishes. -/
+theorem IsCoverAcyclic.subsingleton_ext_toSheaf (X : 𝒞) (n : ℕ) : Subsingleton (Ext.{max (u + 1) v}
+    ((CategoryTheory.uliftFreeYonedaSheafFunctor.{u + 1} (flatTopology U)).obj (op X)) hF.toSheaf (n + 1)) :=
+  hF.subsingleton_ext hF.sectionsIso n X
+
+variable {F' : 𝒞 ⥤ AddCommGrpCat.{u}} (hF' : IsCoverAcyclic U F')
+
+/-- The map of sheaves of a map of functors. -/
+def IsCoverAcyclic.toSheafMap (φ : F ⟶ F') : hF.toSheaf ⟶ hF'.toSheaf :=
+  ⟨Functor.whiskerLeft (unopUnop 𝒞) (Functor.whiskerRight φ AddCommGrpCat.uliftFunctor.{max (u + 1) v, u})⟩
+
+theorem IsCoverAcyclic.toSheafMap_app (φ : F ⟶ F') (X : 𝒞) (x : F.obj X) :
+    (hF.toSheafMap hF' φ).hom.app (op (op X)) (hF.sectionsIso.equiv X x) = hF'.sectionsIso.equiv X (φ.app X x) := rfl
 
 end ToSheaf
 
