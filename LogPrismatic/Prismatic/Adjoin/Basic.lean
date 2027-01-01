@@ -231,22 +231,24 @@ theorem exists_isUniversalSolution (d : X.prism.Orientation) (a : N → X.obj) (
     rw [Module.Basis.repr_symm_apply, Finsupp.linearCombination_apply]
     exact Finsupp.sum_congr fun e _ ↦ by rw [hb, Algebra.smul_def]; rfl
 
-/-- The universal solution is not one that exists already in `A` (`proofs.md`, 7.11, test 1). -/
-theorem IsUniversalSolution.ne [Nontrivial X.obj] (hX : X.prism.IsOrientable) {a : N → X.obj} {F : N → X.obj[X]} {f : X ⟶ Y}
-    {t : N → Y.obj} (h : IsUniversalSolution a F f t) (j : N) : t j ≠ (toHom f).toRingHom (a j) := by
-  obtain ⟨d⟩ := hX.nonempty_orientation
+/-- The elements `y j` with `t j = a j + d * y j` are not zero modulo `(p) + I`. -/
+theorem IsUniversalSolution.notMem_adicIdeal [Nontrivial X.obj] (d : X.prism.Orientation) {a : N → X.obj} {F : N → X.obj[X]} {f : X ⟶ Y}
+    {t : N → Y.obj} (h : IsUniversalSolution a F f t) {j : N} {z : Y.obj}
+    (hz : t j = (toHom f).toRingHom (a j) + (toHom f).toRingHom d.gen * z) : z ∉ Y.prism.adicIdeal := by
   obtain ⟨Z, g, s, y, hs, -, hy, hb⟩ := exists_isUniversalSolution d a F
   obtain ⟨k, ⟨hk, hk'⟩, -⟩ := h.existsUnique Z g s hs.toIsSolution
   intro hj
-  have h1 : (toHom g).toRingHom d.gen * y j = 0 := by
+  have h0 (b : X.obj) : (toHom k).toRingHom ((toHom f).toRingHom b) = (toHom g).toRingHom b :=
+    (RingHom.congr_fun (toRingHom_comp f k) b).symm.trans (congrArg (fun l ↦ (toHom l).toRingHom b) hk)
+  have h1 : (toHom g).toRingHom d.gen * (toHom k).toRingHom z = (toHom g).toRingHom d.gen * y j := by
     have h2 := hy j
-    rw [← hk', hj] at h2
-    have h3 : (toHom k).toRingHom ((toHom f).toRingHom (a j)) = (toHom g).toRingHom (a j) :=
-      (RingHom.congr_fun (toRingHom_comp f k) (a j)).symm.trans (congrArg (fun l ↦ (toHom l).toRingHom (a j)) hk)
-    exact left_eq_add.1 (h3.symm.trans h2)
+    rw [← hk', hz, map_add, map_mul, h0, h0] at h2
+    exact add_left_cancel h2
   let e : Z.prism.Orientation := ⟨(toHom g).toRingHom d.gen, by
     rw [← (toHom g).map_ideal_eq, d.ideal_eq, Ideal.map_span, Set.image_singleton]⟩
-  have h2 : y j = 0 := e.isRegular.left (h1.trans (mul_zero _).symm)
+  have h2 : Ideal.Quotient.mk (Z.prism.adicIdeal ^ 1) (y j) = 0 := by
+    rw [← e.isRegular.left h1, Ideal.Quotient.eq_zero_iff_mem, pow_one, ← (toHom k).map_adicIdeal]
+    exact Ideal.mem_map_of_mem _ hj
   have : Nontrivial (X.obj ⧸ X.prism.adicIdeal ^ 1) := by
     rw [pow_one]
     refine Ideal.Quotient.nontrivial_iff.2 fun h ↦ ?_
@@ -262,5 +264,11 @@ theorem IsUniversalSolution.ne [Nontrivial X.obj] (hX : X.prism.IsOrientable) {a
     split_ifs
     exacts [(Fact.out : p.Prime).one_lt, (Fact.out : p.Prime).pos]
   · simp [h2]
+
+/-- The universal solution is not one that exists already in `A` (`proofs.md`, 7.11, test 1). -/
+theorem IsUniversalSolution.ne [Nontrivial X.obj] (hX : X.prism.IsOrientable) {a : N → X.obj} {F : N → X.obj[X]} {f : X ⟶ Y}
+    {t : N → Y.obj} (h : IsUniversalSolution a F f t) (j : N) : t j ≠ (toHom f).toRingHom (a j) := fun hj ↦
+  let ⟨d⟩ := hX.nonempty_orientation
+  h.notMem_adicIdeal d (hj.trans (by rw [mul_zero, add_zero])) (Ideal.zero_mem _)
 
 end TauCeti.BoundedPrismCat
