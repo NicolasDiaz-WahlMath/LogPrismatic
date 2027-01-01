@@ -6,7 +6,7 @@ Authors: Nicolas Diaz-Wahl, Claude
 module
 
 public import LogPrismatic.Etale.DisjointCover
-public import LogPrismatic.Etale.LocallyCharted
+public import LogPrismatic.Etale.LogFamily
 public import LogPrismatic.Prismatic.CechObject
 public import LogPrismatic.Prismatic.Log.LogPrismChart
 public import LogPrismatic.Prismatic.OverFp
@@ -36,23 +36,13 @@ variable {p : ℕ} [Fact p.Prime]
 section Strict
 
 variable {𝒜 : Type (u + 1)} [Category.{u} 𝒜] [EtaleGeometry 𝒜] {𝒪 : 𝒜 ⥤ CommRingCat.{u}} [IsEtaleSheaf 𝒪] {X X' : 𝒜} {g : X ⟶ X'}
-  {L : PrelogStructure 𝒪 X} {L' : PrelogStructure 𝒪 X'} {h : HomOver g L.monoid L'.monoid}
+  {L : PrelogStructure 𝒪 X} {L' : PrelogStructure 𝒪 X'}
 
-/-- There is a homomorphism from a trivial log structure to every log structure. -/
-theorem IsTrivial.exists_isOver (hL : L.IsLogStructure) (h1 : L.IsTrivial) (hL' : L'.IsLogStructure) :
-    ∃ h : HomOver g L.monoid L'.monoid, IsOver g h := by
-  obtain ⟨h, ⟨hh, -⟩, -⟩ := (hL.isChart_one h1).isAssociated.existsUnique_of_const (g := g) hL' 1 fun _ ↦
-    (map_one _).trans ((congrArg _ (map_one (𝒪.map g).hom)).trans (map_one _)).symm
-  exact ⟨h, hh⟩
-
-/-- **Test 5 of `proofs.md`, 9.13**: the inverse image of a trivial log structure is trivial. By the previous theorem there are
-homomorphisms to all other log structures. So in the definition of `LogPrismOver` the condition that the homomorphism is strict cannot be left out. -/
-theorem IsTrivial.of_isInverseImage (hL : L.IsLogStructure) (h1 : L.IsTrivial) (H : IsInverseImage h) : L'.IsTrivial := by
-  have hc := ((hL.isChart_one h1).isInverseImage_iff H.isLogStructure H.isOver
-    (str_sections_comp (fun _ ↦ (map_one _).trans (map_one _).symm) H.isOver)).mp H
-  refine hc.isAssociated.isUnit fun B (x : PUnit) ↦ ?_
-  have hx : IsUnit x := isUnit_one
-  exact hx.map ((const ((𝒪.map g).hom.toMonoidHom.comp (1 : PUnit.{u + 1} →* 𝒪.obj X))).str B)
+/-- **Test 5 of `proofs.md`, 9.13**: there is a homomorphism from a trivial log structure to every log structure, but only the trivial ones are
+inverse images. So in the definition of `LogPrismOver` the condition that the homomorphism is strict cannot be left out. -/
+example (hL : L.IsLogStructure) (h1 : L.IsTrivial) (hL' : L'.IsLogStructure) :
+    (∃ h : HomOver g L.monoid L'.monoid, IsOver g h) ∧ ((∃ h : HomOver g L.monoid L'.monoid, IsInverseImage h) → L'.IsTrivial) :=
+  ⟨h1.exists_isOver hL hL', fun ⟨_, H⟩ ↦ h1.of_isInverseImage hL H⟩
 
 end Strict
 

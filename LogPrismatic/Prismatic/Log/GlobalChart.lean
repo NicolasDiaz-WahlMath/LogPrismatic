@@ -8,7 +8,8 @@ module
 public import LogPrismatic.Etale.LocallyCharted
 public import LogPrismatic.Prismatic.Log.EtaleDescent
 public import LogPrismatic.Prismatic.Log.LogPrismChart
-public import LogPrismatic.Prismatic.Log.LogPrismProduct
+public import LogPrismatic.Prismatic.Etale.SiteProduct
+public import LogPrismatic.Prismatic.Log.LogPrismSite
 
 /-!
 # Log prisms with a global chart
@@ -89,8 +90,8 @@ theorem exists_prismCover_hasGlobalChart (X : LogPrismOver 𝓛) : ∃ (C : LogP
   obtain ⟨P, π, ⟨hP⟩, -⟩ := exists_isLimit_pi Y
   have hY (i : ι) : (Y i).log.HasIntegralChart :=
     hasIntegralChart_of_lift (isInverseImage_restrictHom (isEt_ofBase (X := SpfCat.ring R) (B i)) h𝓛) (H i) (h3 i).some
-  exact ⟨P, Fan.IsLimit.lift hP f, prismCover_of_isLimit hP h2 (Fan.IsLimit.fac hP f),
-    (isDisjointCover_iff.mpr ⟨hP⟩).hasIntegralChart P.isLogStructure (fun i ↦ isInverseImage_log (π i)) hY⟩
+  exact ⟨P, Fan.IsLimit.lift hP f, prismCover_of_isLimit (toPrism 𝓛) hP h2 (Fan.IsLimit.fac hP f),
+    ((isDisjointCover_iff (toPrism 𝓛)).mpr ⟨hP⟩).hasIntegralChart P.isLogStructure (fun i ↦ isInverseImage_log (π i)) hY⟩
 
 /-- **Crystals of modules** over the rings `A / ((p) + I) ^ n` only depend on the objects with a global chart (`proofs.md`, 9.10 (a)). -/
 theorem isEquivalence_restrict_hasGlobalChart (n : ℕ) :
