@@ -25,6 +25,7 @@ Mathlib has such complexes in categories that have all the pushouts. Here only t
 * `CechNerve S r`: objects `S ^ (n)`, such that maps `S ^ (n) ⟶ Z` are families of `n + 1` maps `S ⟶ Z` that are related by `r`.
 * `CoproductNerve S`, `PushoutNerve f`: no relation, and the relation to agree on `X`.
 * `CechNerve.cosimplicial`, `CechNerve.complex`: the cosimplicial object, and the complex of a functor to abelian groups.
+* `CechNerve.homologyMk`: the class of a cocycle.
 * `PushoutNerve.IsResolution`: `0 → F X → F (Y ^ (0)) → F (Y ^ (1)) → …` is exact.
 
 ## Main results
@@ -132,6 +133,45 @@ theorem exactAt_complex_iff {n : ℕ} : (T.complex F).ExactAt (n + 1) ↔ ∀ x,
   change (∀ x, (T.complex F).d (n + 1) (n + 1 + 1) x = 0 → ∃ y, (T.complex F).d n (n + 1) y = x) ↔ _
   rw [complex_d, complex_d]
   rfl
+
+/-- **The class of a cocycle** in the cohomology of the complex. -/
+noncomputable def homologyMk (n : ℕ) : (T.d F n).ker →+ (T.complex F).homology n :=
+  ((T.complex F).liftCycles (AddCommGrpCat.ofHom (T.d F n).ker.subtype) (n + 1) ((ComplexShape.up _).next_eq' rfl) (by
+    rw [complex_d]; ext x; exact x.2) ≫ (T.complex F).homologyπ n).hom
+
+theorem homologyMk_surjective (n : ℕ) : Function.Surjective (T.homologyMk F n) := fun y ↦ by
+  obtain ⟨z, rfl⟩ := (AddCommGrpCat.epi_iff_surjective ((T.complex F).homologyπ n)).mp inferInstance y
+  have h1 : T.d F n ((T.complex F).iCycles n z) = 0 := by
+    have h := ConcreteCategory.congr_hom ((T.complex F).iCycles_d n (n + 1)) z
+    rw [complex_d] at h
+    exact h
+  refine ⟨⟨_, h1⟩, congrArg ((T.complex F).homologyπ n) ?_⟩
+  refine (AddCommGrpCat.mono_iff_injective ((T.complex F).iCycles n)).mp inferInstance ?_
+  exact ConcreteCategory.congr_hom ((T.complex F).liftCycles_i _ _ _ _) _
+
+private theorem homologyMk_eq_zero_iff' (m n : ℕ) (hm : (ComplexShape.up ℕ).prev n = m) (x : (T.d F n).ker) :
+    T.homologyMk F n x = 0 ↔ ∃ y, (T.complex F).d m n y = x.1 := by
+  have h := (ShortComplex.ab_exact_iff _).mp (ShortComplex.exact_of_g_is_cokernel (ShortComplex.mk _ _
+    ((T.complex F).toCycles_comp_homologyπ m n)) ((T.complex F).homologyIsCokernel m n hm))
+  constructor
+  · intro hx
+    obtain ⟨y, hy⟩ := h _ hx
+    refine ⟨y, (ConcreteCategory.congr_hom ((T.complex F).toCycles_i m n) y).symm.trans ((congrArg ((T.complex F).iCycles n) hy).trans ?_)⟩
+    exact ConcreteCategory.congr_hom ((T.complex F).liftCycles_i _ _ _ _) _
+  · rintro ⟨y, hy⟩
+    have h1 := ConcreteCategory.congr_hom ((T.complex F).toCycles_comp_homologyπ m n) y
+    refine (congrArg ((T.complex F).homologyπ n) ?_).trans h1
+    refine (AddCommGrpCat.mono_iff_injective ((T.complex F).iCycles n)).mp inferInstance ?_
+    exact (ConcreteCategory.congr_hom ((T.complex F).liftCycles_i _ _ _ _) _).trans
+      (hy.symm.trans (ConcreteCategory.congr_hom ((T.complex F).toCycles_i m n) y).symm)
+
+theorem homologyMk_eq_zero_iff {n : ℕ} (x : (T.d F (n + 1)).ker) : T.homologyMk F (n + 1) x = 0 ↔ ∃ y, T.d F n y = x.1 := by
+  rw [T.homologyMk_eq_zero_iff' F n (n + 1) ((ComplexShape.up _).prev_eq' rfl), complex_d]
+  rfl
+
+theorem homologyMk_zero_eq_zero_iff (x : (T.d F 0).ker) : T.homologyMk F 0 x = 0 ↔ x = 0 := by
+  rw [T.homologyMk_eq_zero_iff' F _ 0 rfl, (T.complex F).shape _ _ (by simp)]
+  exact ⟨fun ⟨y, hy⟩ ↦ Subtype.ext hy.symm, fun h ↦ ⟨0, by rw [h]; rfl⟩⟩
 
 /-- The differential in degree `0`. -/
 theorem d_zero_apply (x : F.obj (T.obj 0)) : T.d F 0 x = F.map (T.δ 0) x - F.map (T.δ 1) x := by
