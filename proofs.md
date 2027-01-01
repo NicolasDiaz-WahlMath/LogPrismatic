@@ -1,6 +1,6 @@
 # General log prismatic theory: proofs
 
-This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6 and in 9.15 for stage 7. Section 10, on cohomology, and section 11, on formal schemes that are not affine, are on paper only.
+This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7 and in 10.13 for stage 8. Of section 10, on cohomology, the relative sites are on paper only, and so is section 11, on formal schemes that are not affine.
 
 The Lean library imports only Mathlib and Tau Ceti.
 
@@ -1717,7 +1717,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 
 ## 10. Cohomology
 
-This is stage 8. It computes the cohomology of prismatic crystals on every site of sections 5 to 9 by an explicit complex. All statements are on paper only; the plan for Lean is 10.13. The main results are:
+This is stage 8. It computes the cohomology of prismatic crystals on every site of sections 5 to 9 by an explicit complex. Everything up to 10.7 is proved in Lean; 10.8 to 10.10 are on paper only. The Lean files are listed in 10.13. The main results are:
 
 - on an object of the site, vector bundles 𝓕 and their quotients 𝓕/J^m and 𝓕/I^k have no higher cohomology (10.4);
 - if S is an object that covers, with self-coproducts S^(n), the cohomology of the site is that of the complex 𝓕(S) → 𝓕(S^(1)) → 𝓕(S^(2)) → … (10.6). For framed objects this complex is explicit;
@@ -1729,7 +1729,7 @@ References: [BS, 3.12] for the vanishing on objects, [BS, 4.17, 4.18] and [K1, 4
 
 ### Setting
 
-**10.1 (sites and their cohomology).** Let 𝒞 be a category and 𝒦 a class of morphisms of 𝒞 that contains the identities, is closed under composition, and satisfies
+**10.1 ✔ (sites and their cohomology).** Let 𝒞 be a category and 𝒦 a class of morphisms of 𝒞 that contains the identities, is closed under composition, and satisfies
 
 - (K) for X → Y in 𝒦 and any X → X′ the pushout Y ⊔_X X′ exists, and X′ → Y ⊔_X X′ is in 𝒦.
 
@@ -1748,13 +1748,13 @@ For a sheaf 𝓕 of abelian groups Hⁱ(X, 𝓕) is the i-th derived functor of 
 
 *Set theory.* The categories of prisms are not small. Sheafification and enough injectives exist for sheaves with values in a larger universe, in which 𝒞 is small. The groups Hⁱ are defined there. For the sheaves below 10.4 and 10.6 show that the result is given by a complex in the original universe, so it does not depend on the choice.
 
-**10.2 (lemma: left resolutions).** Let … → Q₁ → Q₀ → Q → 0 be an exact sequence of abelian sheaves, 𝓕 an abelian sheaf and i ≥ 1. Assume Ext^b(Q_a, 𝓕) = 0 for all a ≥ 0 and 0 < b < i. Then the kernel of Extⁱ(Q, 𝓕) → Extⁱ(Q₀, 𝓕) is isomorphic to Hⁱ of the complex Hom(Q₀, 𝓕) → Hom(Q₁, 𝓕) → …. In every case Hom(Q, 𝓕) is its H⁰.
+**10.2 ✔ (lemma: left resolutions).** Let … → Q₁ → Q₀ → Q → 0 be an exact sequence of abelian sheaves, 𝓕 an abelian sheaf and i ≥ 1. Assume Ext^b(Q_a, 𝓕) = 0 for all a ≥ 0 and 0 < b < i. Then the kernel of Extⁱ(Q, 𝓕) → Extⁱ(Q₀, 𝓕) is isomorphic to Hⁱ of the complex Hom(Q₀, 𝓕) → Hom(Q₁, 𝓕) → …. In every case Hom(Q, 𝓕) is its H⁰.
 
 *Proof.* Let Z₀ be the kernel of Q₀ → Q and Z_a the kernel of Q_a → Q_{a−1} for a ≥ 1. So 0 → Z₀ → Q₀ → Q → 0 and 0 → Z_a → Q_a → Z_{a−1} → 0 are exact. The kernel in question is the cokernel of Ext^{i−1}(Q₀, 𝓕) → Ext^{i−1}(Z₀, 𝓕). If i = 1, this is Hom(Z₀, 𝓕) modulo Hom(Q₀, 𝓕). If i > 1, it is Ext^{i−1}(Z₀, 𝓕), and the sequences for a = 1, …, i − 2 give Ext^{i−1}(Z₀, 𝓕) ≅ Ext^{i−2}(Z₁, 𝓕) ≅ … ≅ Ext¹(Z_{i−2}, 𝓕), because Ext^b(Q_a, 𝓕) = 0 for the b that occur, which satisfy 1 ≤ b ≤ i − 1. The last group is Hom(Z_{i−1}, 𝓕) modulo Hom(Q_{i−1}, 𝓕). So for all i ≥ 1 we get Hom(Z_{i−1}, 𝓕) modulo Hom(Q_{i−1}, 𝓕). As Q_{i+1} → Q_i → Z_{i−1} → 0 is exact, Hom(Z_{i−1}, 𝓕) is the kernel of Hom(Q_i, 𝓕) → Hom(Q_{i+1}, 𝓕). ∎
 
 ### Vanishing on objects
 
-**10.3 (theorem).** Let 𝒞 and 𝒦 be as in 10.1, with one of the two topologies. Let 𝓕 be a presheaf of abelian groups such that
+**10.3 ✔ (theorem).** Let 𝒞 and 𝒦 be as in 10.1, with one of the two topologies. Let 𝓕 be a presheaf of abelian groups such that
 
 - (A1) 𝓕(∏ X_i) = ∏ 𝓕(X_i) for finite families, if the second topology is used;
 - (A2) 0 → 𝓕(X) → 𝓕(Y^(0)) → 𝓕(Y^(1)) → … is exact for all X → Y in 𝒦.
@@ -1773,7 +1773,7 @@ where F_x is the set of the maps Y → T over x, because maps Y^(n) → T over x
 
 This is Cartan's criterion, Stacks, Tag 03F9. The proof is written out because it needs only single covers in 𝒦, and for the use of 10.2 in 10.5.
 
-**10.4 (theorem; [BS, 3.12] for 𝒪 and 𝒪̄).** Let 𝒞, U and 𝒦 satisfy (C1) and (C2) of 5.7, with 𝒦 closed under composition, and let 𝒪(X) = A_X. In the following cases 𝓕 satisfies (A2), and also (A1) on 𝒫(R), 𝒫(R/A), 𝒞(R, P) and 𝒞(R, 𝓛):
+**10.4 ✔ (theorem; [BS, 3.12] for 𝒪 and 𝒪̄).** Let 𝒞, U and 𝒦 satisfy (C1) and (C2) of 5.7, with 𝒦 closed under composition, and let 𝒪(X) = A_X. In the following cases 𝓕 satisfies (A2), and also (A1) on 𝒫(R), 𝒫(R/A), 𝒞(R, P) and 𝒞(R, 𝓛):
 
 (a) 𝓕 is a crystal of modules over X ↦ A_X/J_X^m for some m ≥ 1;
 
@@ -1795,6 +1795,8 @@ So Hⁱ(X, 𝓕) = 0 for all objects X and i > 0.
 
 (d) As I_Y = I_X A_Y is invertible, X ↦ I_X^{−n} is a vector bundle of rank one, and so 𝓔 ⊗ I^{−n} is a vector bundle. 𝓔[1/I] is the union of these by 5.10. A filtered union of exact complexes is exact. ∎
 
+*Lean proves 10.4 in a slightly different way.* In (a) the base change of the complex along A → B is the complex of Y → Y ⊔_X Y. This map has a retraction, so the complex is exact, and as B is faithfully flat over A so is the original one. No tensor products of several factors occur. In (d) A_X[1/I] is flat over A_X, and the complex of 𝓔[1/I] is the base change of that of 𝓔 to A_X[1/I], so it is exact.
+
 *Remarks.*
 
 1. (b) contains the twists 𝓔 ⊗ I^k for all k ∈ ℤ. For 0 → 𝓔 ⊗ I^k → 𝓔 → 𝓔/I^k → 0 the sequence of sections over every object is exact.
@@ -1803,7 +1805,7 @@ So Hⁱ(X, 𝓕) = 0 for all objects X and i > 0.
 
 ### Čech complexes of a covering object
 
-**10.5 (theorem).** Let 𝒞 and 𝒦 be as in 10.1, with one of the two topologies, and let S be an object such that
+**10.5 ✔ (theorem).** Let 𝒞 and 𝒦 be as in 10.1, with one of the two topologies, and let S be an object such that
 
 - (C3) for every X there is an object C with a map X → C in 𝒦 and a map S → C;
 - the coproducts S^(n) of n + 1 copies of S exist for all n ≥ 0.
@@ -1816,7 +1818,7 @@ Let 𝓕 be a sheaf of abelian groups with Hⁱ(S^(n), 𝓕) = 0 for all i > 0 a
 
 The isomorphism is natural in 𝓕. It is natural in S too: a map S → S′ of two such objects gives a map of the exact sequences over the identity of ℤ, so the map C(S, 𝓕) → C(S′, 𝓕) induces the identity on Hⁱ(𝒞, 𝓕). In particular it does not depend on the map S → S′.
 
-**10.6 (corollary: the cohomology of prismatic crystals).** Let 𝓕 be one of the sheaves in 10.4, on one of the following categories, with all covers.
+**10.6 (corollary: the cohomology of prismatic crystals; ✔ except for the terms in (c)).** Let 𝓕 be one of the sheaves in 10.4, on one of the following categories, with all covers.
 
 (a) *Without log structures.* Let S be a framed object of 𝒫(R), that is, of 𝒞(R, {1}), for a family (x_j) in R. Then Hⁱ(𝒫(R), 𝓕) = Hⁱ(C(S, 𝓕)). The ring of S^(n) is obtained from A_S by adjoining elements t_{i,j} ≡ t_j modulo I with δ(t_{i,j}) = 0, for 1 ≤ i ≤ n (7.6(d)).
 
@@ -1830,7 +1832,7 @@ The isomorphism is natural in 𝓕. It is natural in S too: a map S → S′ of 
 
 For item 1 of 7.9 this computes the cohomology of crystals over 𝒪_K, with and without log structure, by complexes that begin with W⟦u⟧ → W⟦u⟧^(1). For item 2 it does so for smooth and semistable framed charts.
 
-**10.7 (first properties).** Let 𝒞, S and 𝓕 be as in 10.6.
+**10.7 ✔ (first properties).** Let 𝒞, S and 𝓕 be as in 10.6.
 
 (a) H⁰(𝒞, 𝓕) = {x ∈ 𝓕(S) : p₀(x) = p₁(x) in 𝓕(S^(1))}. If R is such that 𝒞 has an initial object X₀, then H⁰(𝒞, 𝓕) = 𝓕(X₀) and Hⁱ(𝒞, 𝓕) = 0 for i > 0.
 
@@ -1902,6 +1904,7 @@ In the example of 10.9 S = 𝔖_R is flat over W⟦u⟧, since P′ is étale ov
 4. *A class that comes from the log structure.* Let k be a perfect field and 𝒞 = 𝒞(k, ℕ) the site of the log point, 1 ↦ 0. Let S be the framed object in item 5 of 7.9, with ring 𝔇 and t = py. In S^(1) we have p₁(s) = p₀(s)·v with v ∈ 1 + (p) and δ(v) = 0. Put λ = log(v)/p. This is an element of the ring of S^(1), because (pz)^r/(rp) = z^r·p^{r−1}/r with p^{r−1}/r ∈ ℤ_p tending to 0. The rings of the S^(n) are p-complete without p-torsion, as 𝔇 is and by 7.6(e). In S^(2) we have v₀₂ = v₀₁v₁₂, so λ is a cocycle. As δ(v) = 0, φ(v) = v^p and φ(λ) = pλ.
    *Claim:* cλ is not a coboundary for 0 ≠ c ∈ W(k). So H¹(𝒞(k, ℕ), 𝒪) contains a copy of W(k), while H¹(𝒫(k), 𝒪) = 0 by test 3.
    *Proof.* Let T be the ring given by 7.1 for (W(k), (p)), one index, a = 1 and F = 0, with the element v_T = 1 + pz, and let Y be the split object of 𝒞(k, ℕ) with ring T, α₀(1) = 0 and δ_log = 0. It has the two framings s_Y and s_Y·v_T, which give two maps g₀, g₁: S → Y and a map S^(1) → Y with v ↦ v_T. Both g₀ and g₁ send t to 0. So they send y = t/p to 0, and also all y^m/m!, because T has no p-torsion. Hence g₀ = g₁ on 𝔇. If cλ = p₁(h) − p₀(h) for some h ∈ 𝔇, then c·log(v_T)/p = g₁(h) − g₀(h) = 0. As c is a power of p times a unit, log(v_T) = 0. Then also log(v_T²) = 0, and v_T² = 1 + p(2z + pz²). For p odd log is injective on 1 + pT, and for p = 2 on 1 + 4T, by the exponential series. So v_T² = 1 and 2z + pz² = 0. For p odd this contradicts that z is part of a basis of T/p (7.1(b)). For p = 2 it says z + z² = 0. But φ(v_T) = v_T² gives φ(z) = 2z + 2z², so z² + 2δ(z) = 2z + 2z² and z² ∈ 2T. So z ∈ 2T, again a contradiction. ∎
+   *With coefficients 𝒪̄.* The element z̄ with v = 1 + pz gives a class that is not zero in H¹(𝒞(k, ℕ), 𝒪̄), where 𝒪̄ = 𝒪/p. It is a cocycle because (1 + pz)(1 + pz′) = 1 + p(z + z′ + pzz′). If it were a coboundary, its image z̄ in T/p would be g₁(h̄) − g₀(h̄) = 0, which contradicts that z is part of a basis of T/p. This needs no logarithm and holds for all p. For p odd it is the reduction of λ modulo p.
    The same class appears in log crystalline cohomology as dlog t, and the equation φ(λ) = pλ is the relation Nφ = pφN for the monodromy operator.
 5. *Absolute and relative.* In the example of 10.9 with m = d = 1 we have R = 𝒪_K, P = P₀ and N = ∅. So S = B is initial in the relative site, and there is no higher cohomology. In the absolute site S^(1) ≠ S by test 1 of 7.11.
 
@@ -1911,23 +1914,49 @@ For formal schemes that are not affine 10.6(c) holds in the situation of 11.9, w
 
 *Not contained in this section:* the comparison with differential forms, crystalline and étale cohomology; finiteness; the products on Hⁱ(𝒞, 𝒪), which exist because C(S, 𝒪) is a cosimplicial ring; crystals on the complement of V(p, I).
 
-**10.13 (plan for Lean).** Paths are relative to `LogPrismatic/LogPrismatic/`.
+In Lean, test 2 is proved for every prism A ≠ 0. Test 3 is proved for k = 𝔽_p, with H⁰(𝒫(𝔽_p), 𝒪) ≅ ℤ_p, and its second part for all crystals in vector bundles. Of test 4 the statement on 𝒪̄ is proved for k = 𝔽_p, together with H¹(𝒫(𝔽_p), 𝒪̄) = 0. The claim on cλ is on paper only, and so is test 5. Test 1 is part of the proof of 10.7(a).
 
-| File | Content | Uses from Tau Ceti | Roadmap |
-|---|---|---|---|
-| `Sites/LeftResolution.lean` | 10.2; no prisms | `Algebra/Homology/Ext/ChainResolution` | none (sheaf cohomology) |
-| `Sites/CechAcyclic.lean` | 10.3; no prisms | `Sites/SheafCohomology/{LocalVanishing, Cech/Detection, ULift/Detection}` | none (sheaf cohomology) |
-| `Sites/CoveringObject.lean` | 10.5; no prisms | `Sites/SheafCohomology/Cech/{Exact, FreeResolution}` | [I], §1.8 |
-| `Flat/CechComplex.lean` | exactness of (A2) for faithfully flat maps, and the limit in 10.4(b); no prisms | `RingTheory/Flat/Amitsur/Complex` | [I], §1.1 |
-| `Prismatic/Cohomology/{Acyclic, Cech}.lean` | 10.4, 10.6, 10.7 | | [I], §§1.1, 1.8 |
-| `Prismatic/Log/{RelativeSite, RelativeFraming, RelativeBaseChange}.lean` | 10.8 to 10.10 | | [IV], §§8.18 to 8.21 |
-| `Examples/Cohomology.lean` | 10.11 | | |
+**10.13 (Lean files).** Paths are relative to `LogPrismatic/LogPrismatic/`. All files are in the state "proved, not offered".
 
-*Universes.* The sheaves have values in the abelian groups of the universe of the rings. Cohomology is that of Mathlib (`Sheaf.H`) for the composite with `ULift` to the universe of the objects of 𝒞. 10.4 and 10.6 are stated for it, and the complexes on the right-hand side stay in the universe of the rings.
+| File | Content | Roadmap of Tau Ceti |
+|---|---|---|
+| `Sites/LeftResolution.lean` | 10.2; no prisms | none (sheaf cohomology) |
+| `Sites/{CechNerve,NerveBaseChange}.lean` | the objects Y^(n) and S^(n) and the complexes in 10.1; no prisms | [I], §1.8 |
+| `Sites/{NerveResolution,NerveCohomology}.lean` | step 1 of 10.3, and 10.2 for these resolutions; no prisms | [I], §1.8 |
+| `Sites/CechAcyclic.lean` | 10.3; no prisms | [I], §1.8 |
+| `Sites/CoveringObject.lean` | 10.5; no prisms | [I], §1.8 |
+| `Sites/{NerveLimit,NerveMilnor}.lean` | the limits in 10.4(b) and 10.7(b); no prisms | none (homological algebra) |
+| `Sites/CechProperties.lean` | the general part of 10.6(d) and 10.7, cocycles in degree 1; no prisms | [I], §1.8 |
+| `Crystal/{CechExact,ModuleQuotient}.lean` | 10.4 for crystals over any functor to rings; no prisms | [I], §§1.1, 1.2; [III], §7.4 |
+| `Prismatic/Cohomology/Acyclic.lean` | 10.3 and 10.4 for prismatic sites | [I], §§1.1, 1.8 |
+| `Prismatic/Cohomology/{Cech,Crystal}.lean` | 10.6 for every site with a Čech object, and 10.7 | [I], §1.8; [III], §7.4; [IV], §8.20 |
+| `Prismatic/Cohomology/Log.lean` | 10.6 for 𝒞(R, P) and 𝒞(R, 𝓛) | [IV], §§8.18 to 8.20 |
+| `Examples/Cohomology.lean` | 10.11 | |
 
-*Order.* The files without prisms come first. 10.4 and 10.6(a), (b) need no new definition besides the complexes. 10.8 to 10.10 are independent of them and can be done later.
+| Statement | Lean |
+|---|---|
+| 10.1 | `CechNerve`, `PushoutNerve`, `CoproductNerve`; the complexes `CechNerve.complex`, `PushoutNerve.IsResolution`; existence `PushoutNerve.exists_of_isPushout`, `IsCechObject.coproductNerve`; the topologies `IsCoverTopology`, `isCoverTopology_prismCover`; cohomology is `Sheaf.H` and `Ext` of Mathlib; the sheaf for a presheaf 𝓕 `SectionsIso`, `IsCoverAcyclic.toSheaf` |
+| 10.2 | `ChainComplex.cocycleClass`, `ChainComplex.exists_cocycleClass_eq_iff`, `ChainComplex.cocycleClass_eq_zero_iff`, `ChainComplex.cocycleClass_zero_bijective` |
+| 10.3 | `SectionsIso.subsingleton_ext`; step 1 `CechNerve.Augmentation.exactAt_freeComplex`, `PushoutNerve.augmentation`; for prismatic sites `IsCoverAcyclic`, `IsCoverAcyclic.isSheaf`, `IsCoverAcyclic.subsingleton_ext` |
+| 10.4 | (a) `isCoverAcyclic_of_isCrystal_level`; (b) `PrismaticVectorBundle.isCoverAcyclic`; (c) `PrismaticVectorBundle.isCoverAcyclic_quotient_prismIdeal`; (d) `PrismaticVectorBundle.isCoverAcyclic_away`; the exactness `OModule.IsCrystal.isResolution`, `OModule.IsVectorBundle.isResolution`, `OModule.IsVectorBundle.isResolution_quotientBy`, `PushoutNerve.IsResolution.baseChange_away`; the limit `PushoutNerve.IsResolution.of_limit` |
+| 10.5 | `IsCoveringObject`, `SectionsIso.cohomologyEquiv`, `SectionsIso.cohomologyEquiv_naturality` |
+| 10.6 | `IsCechObject.cohomologyEquiv`; (a), (b) `ChartedLogPrism.IsFramed.cohomologyEquiv`; (c) `LogPrismOver.cohomologyEquiv`, with `LogPrismOver.exists_isCechObject_of_isFramed`; (d) `ChartedLogPrism.IsFramed.cohomologyEquivOfIsFramed`, `ChartedLogPrism.IsFramed.cohomologyEquivRestrict`, `ChartedLogPrism.IsFramed.cohomologyEquivOfIsClosedUnderFlat`, in general `IsCechObject.cohomologyEquivOfFunctor`, `IsCechObject.cohomologyEquivOfIsEquivalence` |
+| 10.7 | (a) `IsCechObject.cohomologyZeroEquiv`, `CoproductNerve.d_zero_eq_zero_iff`, `IsCoverAcyclic.initialEquiv`, `IsCoverAcyclic.subsingleton_H_of_isInitial`; (b) `PrismaticVectorBundle.exists_map_eq`, `PrismaticVectorBundle.exists_connecting`; (c) `OModule.frobeniusAb`, `FCrystal.frobeniusAb`, `FCrystal.IsEffective.frobeniusAb`, `IsCechObject.cohomologyEquiv_naturality` |
+| 10.11 | test 4 `LogPoint.nontrivial_H_one`, with `CoproductNerve.d_one_eq_zero`, `CoproductNerve.not_exists_d_zero_eq` and `BoundedPrismCat.IsUniversalSolution.notMem_adicIdeal` |
 
-*Replacing parts of this section.* 10.2, 10.3, 10.5 and the exactness in 10.4(a) are general and may appear in Tau Ceti or Mathlib in another form. The rest uses only their statements. Tau Ceti plans 10.4 for 𝒪 and 𝒪̄ in [I], §1.1, and has the beginning of (A2), the sheaf property, under review.
+Not formalized: 10.8 to 10.10; in 10.6(c) the description of the terms as products of the 𝓕(S_{i₀…i_n}); in 10.6(d) that the category of the transversal prisms with a principal ideal has the finite products that the theorem on subcategories assumes; the naturality of 10.5 in S; the remarks; the parts of the tests named at the end of 10.11.
+
+Differences between Lean and the text. None of them weakens a statement that is marked ✔.
+
+- *Čech complexes.* The objects Y^(n) and S^(n) are given by their universal property, as in `CechNerve`. So the theorems hold for every choice of them, and the other pushouts and coproducts need not exist.
+- *10.3 and 10.5* are stated for a functor 𝓕 to the abelian groups in the universe of the rings and a sheaf with the same sections in the universe of the objects of the site (`SectionsIso`). Cohomology is that of the sheaf, and the complexes stay in the universe of the rings. In 10.3 the sheaf is given; that 𝓕 is a sheaf under (A1) and (A2) is proved for prismatic sites. Only the topology with finite covering families is used there.
+- *10.4(c)* is proved for every family of compatible ideals I′ ⊆ A such that the rings A/I′ are complete. So it also holds for 𝓔/J^m𝓔.
+- *10.7(b)* is stated without lim¹: compatible families of classes come from Hⁱ(𝒞, 𝓕), and there is a map from ∏ H^{i−1}(𝒞, 𝓕/J^m) whose image is the kernel of the map to the limit and whose kernel consists of the families (z_m − t(z_{m+1})).
+- *10.6(d).* For subcategories 𝒟 Lean uses the topology with finite covering families and assumes that 𝒟 has finite products, which are those of prisms, instead of using the 𝒦-topology. For two charts of the same log structure it is proved for strict maps of charts, as in 6.11; two charts are compared through a third one.
+
+*Plan for the rest.* `Prismatic/Log/{RelativeSite, RelativeFraming, RelativeBaseChange}.lean` for 10.8 to 10.10, which belong to [IV], §§8.18 to 8.21. They are independent of the files above, except that 10.9(a) uses `IsCechObject.cohomologyEquiv`.
+
+*Replacing parts of this section.* 10.2, 10.3, 10.5, the exactness in 10.4(a) and the sequence in 10.7(b) are general and may appear in Tau Ceti or Mathlib in another form. The rest uses only their statements. Tau Ceti plans 10.4 for 𝒪 and 𝒪̄ in [I], §1.1, and has the beginning of (A2), the sheaf property, under review.
 
 ## 11. Formal schemes that are not affine, and the strict site of the literature
 

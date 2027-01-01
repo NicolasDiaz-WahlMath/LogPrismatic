@@ -17,6 +17,7 @@ There is no `sorry`, and only the three standard axioms of Lean are used.
 | 7 | adjoining elements with prescribed δ to a bounded prism is free modulo every power of (p, I), with a basis; crystals on the log site over a chart are modules with descent data, for example over the Breuil–Kisin prism | `BoundedPrismCat.exists_isUniversalSolution`, `ChartedLogPrism.IsFramed.fCrystalEquivalence`, `Prism.isFramed_breuilKisin_log` |
 | 8 | log structures as sheaves on the étale site of Spf A, and the comparison with charts | `SheafLogPrism.toCharted` |
 | 9 | the log site of a ring with any log structure; étale descent for crystals; no global chart is needed | `LogPrismOver`, `LogPrismOver.isEquivalence_fCrystalToDatum` |
+| 10 | cohomology of prismatic and log prismatic crystals: no higher cohomology on the objects of the site, and an explicit Čech complex for the whole site; a class over the log point that comes from the log structure | `IsCoverAcyclic.subsingleton_ext`, `IsCechObject.cohomologyEquiv`, `ChartedLogPrism.IsFramed.cohomologyEquiv` |
 
 Each definition has a test that would fail if the definition were wrong (folder `LogPrismatic/Examples`).
 
@@ -25,7 +26,7 @@ Each definition has a test that would fail if the definition were wrong (folder 
 - Formal schemes that are not affine, étale descent over them, and the comparison with the strict site of Du–Liu–Moon–Shimizu (section 11; also 8.10(b), 9.10(b), 9.14).
 - Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
-- Cohomology: the vanishing of higher cohomology on bounded prisms, the Čech complexes that compute the cohomology of crystals, and relative log sites (section 10).
+- Cohomology of relative log sites over a base prism, and flat base change for it (10.8 to 10.10).
 
 Not contained at all: comparisons with étale, crystalline and de Rham cohomology, and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
 
