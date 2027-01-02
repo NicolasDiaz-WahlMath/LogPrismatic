@@ -64,6 +64,7 @@ public import LogPrismatic.Examples.LogSite
 public import LogPrismatic.Examples.LogStructure
 public import LogPrismatic.Examples.Monodromy
 public import LogPrismatic.Examples.PrelogPrism
+public import LogPrismatic.Examples.RelativeSite
 public import LogPrismatic.Examples.Site
 public import LogPrismatic.Flat.Adic
 public import LogPrismatic.Flat.AdicGluing
@@ -83,6 +84,7 @@ public import LogPrismatic.Log.LocalStrict
 public import LogPrismatic.Log.LogRing
 public import LogPrismatic.Log.Logification
 public import LogPrismatic.Log.Reduction
+public import LogPrismatic.Log.RelativeGroupBasis
 public import LogPrismatic.Log.Strict
 public import LogPrismatic.Prismatic.Adjoin.Basic
 public import LogPrismatic.Prismatic.Adjoin.Free
@@ -92,7 +94,9 @@ public import LogPrismatic.Prismatic.CechObject
 public import LogPrismatic.Prismatic.Cohomology.Acyclic
 public import LogPrismatic.Prismatic.Cohomology.Cech
 public import LogPrismatic.Prismatic.Cohomology.Crystal
+public import LogPrismatic.Prismatic.Cohomology.Linear
 public import LogPrismatic.Prismatic.Cohomology.Log
+public import LogPrismatic.Prismatic.Cohomology.RelativeBaseChange
 public import LogPrismatic.Prismatic.CompletedAlgebra
 public import LogPrismatic.Prismatic.Etale.Basic
 public import LogPrismatic.Prismatic.Etale.CechObjectProduct
@@ -139,6 +143,9 @@ public import LogPrismatic.Prismatic.Log.LogPrismOver
 public import LogPrismatic.Prismatic.Log.LogPrismOverFunctor
 public import LogPrismatic.Prismatic.Log.LogPrismRestrict
 public import LogPrismatic.Prismatic.Log.LogPrismSite
+public import LogPrismatic.Prismatic.Log.RelativeBaseChange
+public import LogPrismatic.Prismatic.Log.RelativeFraming
+public import LogPrismatic.Prismatic.Log.RelativeSite
 public import LogPrismatic.Prismatic.Log.SelfCoproduct
 public import LogPrismatic.Prismatic.Log.SheafChangeOfChart
 public import LogPrismatic.Prismatic.Log.SheafEquivalence
@@ -161,6 +168,7 @@ public import LogPrismatic.Prismatic.Pushout
 public import LogPrismatic.Prismatic.Sheaves
 public import LogPrismatic.Prismatic.Site
 public import LogPrismatic.Prismatic.SiteComparison
+public import LogPrismatic.Prismatic.SiteUnder
 public import LogPrismatic.Prismatic.UnitTorsor
 public import LogPrismatic.Pullback.BaseChange
 public import LogPrismatic.Pullback.Basic
@@ -174,6 +182,7 @@ public import LogPrismatic.Sites.CechNerve
 public import LogPrismatic.Sites.CechProperties
 public import LogPrismatic.Sites.CoveringObject
 public import LogPrismatic.Sites.LeftResolution
+public import LogPrismatic.Sites.LinearCech
 public import LogPrismatic.Sites.NerveBaseChange
 public import LogPrismatic.Sites.NerveCohomology
 public import LogPrismatic.Sites.NerveLimit

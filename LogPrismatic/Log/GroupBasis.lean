@@ -129,10 +129,22 @@ def trivial : GroupBasis PUnit.{u + 1} PEmpty.{v + 1} where
 
 end GroupBasis
 
-/-- **Sections of monoids of lifts** (`proofs.md`, 7.5(a)). -/
-theorem IsLiftChart.exists_section {A : Type*} {M P : Type u} [CommRing A] [CommMonoid M] [CommMonoid P] [IsCancelMul P] {I : Ideal A}
-    {α : M →* A} {θ : P →* A ⧸ I} {π : M →* P} (h : IsLiftChart I α θ π) (hI : I ≤ Ring.jacobson A) {N : Type*} (b : GroupBasis P N) :
-    ∃ s : P →* M, ∀ q, π (s q) = q := by
+/-- The standard basis of the free abelian group on `N`. -/
+noncomputable def GroupBasis.free (N : Type u) : GroupBasis (Multiplicative (N →₀ ℤ)) N where
+  num j := .ofAdd (.single j 1)
+  den _ := 1
+  bijective G _ := by
+    simp only [map_one, div_one]
+    refine ⟨fun f g h ↦ MonoidHom.toAdditiveRight.injective (Finsupp.addHom_ext' fun j ↦ AddMonoidHom.ext_int (congrFun h j)), fun x ↦ ?_⟩
+    refine ⟨MonoidHom.toAdditiveRight.symm (Finsupp.liftAddHom fun j ↦ zmultiplesHom (Additive G) (.ofMul (x j))), funext fun j ↦ ?_⟩
+    change (Finsupp.liftAddHom (fun j ↦ zmultiplesHom (Additive G) (.ofMul (x j))) (Finsupp.single j 1)).toMul = x j
+    simp
+
+/-- A section of `M → P` exists if there is a section on group completions. -/
+theorem IsLiftChart.exists_section_of_hom {A : Type*} {M P : Type u} [CommRing A] [CommMonoid M] [CommMonoid P] [IsCancelMul P] {I : Ideal A}
+    {α : M →* A} {θ : P →* A ⧸ I} {π : M →* P} (h : IsLiftChart I α θ π) (hI : I ≤ Ring.jacobson A) (f : P →* GrothendieckGroup M)
+    (hf : (GrothendieckGroup.lift ((GrothendieckGroup.of (M := P)).comp π)).comp f = GrothendieckGroup.of) :
+    ∃ s : P →* M, (∀ q, π (s q) = q) ∧ ∀ q, GrothendieckGroup.of (s q) = f q := by
   have hM : IsCancelMul M := h.isCancelMul hI
   let ι := GrothendieckGroup.of (M := M)
   let ι' := GrothendieckGroup.of (M := P)
@@ -141,10 +153,7 @@ theorem IsLiftChart.exists_section {A : Type*} {M P : Type u} [CommRing A] [Comm
   let π' : GrothendieckGroup M →* GrothendieckGroup P := GrothendieckGroup.lift (ι'.comp π)
   have hπ' (m : M) : π' (ι m) = ι' (π m) := GrothendieckGroup.lift_of _ m
   choose σ hσ using h.surjective
-  obtain ⟨f, hf⟩ := b.exists_hom fun j ↦ ι (σ (b.num j)) / ι (σ (b.den j))
-  have h1 (q : P) : π' (f q) = ι' q := DFunLike.congr_fun (b.hom_ext (f := π'.comp f) (g := ι') fun j ↦ by
-    rw [b.value_comp, hf, map_div, hπ', hπ', hσ, hσ]
-    rfl) q
+  have h1 (q : P) : π' (f q) = ι' q := DFunLike.congr_fun hf q
   have h2 (q : P) : ∃ m, π m = q ∧ ι m = f q := by
     obtain ⟨a, c, hac⟩ := GrothendieckGroup.exists_eq_div (f q / ι (σ q))
     have h3 : f q * ι c = ι (a * σ q) := by rw [map_mul, ← div_eq_div_iff_mul_eq_mul]; exact hac
@@ -154,7 +163,18 @@ theorem IsLiftChart.exists_section {A : Type*} {M P : Type u} [CommRing A] [Comm
     rw [hu, ← mul_assoc, map_mul ι _ c] at h3
     exact (mul_right_cancel h3).symm
   choose s hs hs' using h2
-  refine ⟨⟨⟨s, hι (by rw [hs', map_one, map_one])⟩, fun x y ↦ hι ?_⟩, hs⟩
+  refine ⟨⟨⟨s, hι (by rw [hs', map_one, map_one])⟩, fun x y ↦ hι ?_⟩, hs, hs'⟩
   rw [map_mul, hs', hs', hs', map_mul]
+
+/-- **Sections of monoids of lifts** (`proofs.md`, 7.5(a)). -/
+theorem IsLiftChart.exists_section {A : Type*} {M P : Type u} [CommRing A] [CommMonoid M] [CommMonoid P] [IsCancelMul P] {I : Ideal A}
+    {α : M →* A} {θ : P →* A ⧸ I} {π : M →* P} (h : IsLiftChart I α θ π) (hI : I ≤ Ring.jacobson A) {N : Type*} (b : GroupBasis P N) :
+    ∃ s : P →* M, ∀ q, π (s q) = q := by
+  choose σ hσ using h.surjective
+  obtain ⟨f, hf⟩ := b.exists_hom fun j ↦ GrothendieckGroup.of (σ (b.num j)) / GrothendieckGroup.of (σ (b.den j))
+  obtain ⟨s, hs, -⟩ := h.exists_section_of_hom hI f (b.hom_ext fun j ↦ by
+    rw [b.value_comp, hf, map_div, GrothendieckGroup.lift_of, GrothendieckGroup.lift_of, MonoidHom.comp_apply, MonoidHom.comp_apply, hσ, hσ]
+    rfl)
+  exact ⟨s, hs⟩
 
 end TauCeti
