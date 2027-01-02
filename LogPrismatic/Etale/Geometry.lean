@@ -99,6 +99,13 @@ attribute [reassoc] ofBase_map
 
 variable {𝒜 : Type (u + 1)} [Category.{u} 𝒜] [EtaleGeometry 𝒜] {X X' : 𝒜}
 
+/-- An étale map is an isomorphism if its reduction is one. -/
+theorem isIso_of_isEt {Y Z : 𝒜} {f : Y ⟶ Z} (hf : isEt f) [IsIso (red.map f)] : IsIso f := by
+  obtain ⟨g, ⟨h1, h2⟩, -⟩ := existsUnique_lift hf (𝟙 Y) (inv (red.map f)) (by rw [IsIso.hom_inv_id, red.map_id])
+  refine ⟨g, h1, (existsUnique_lift hf f (𝟙 _) (Category.comp_id _)).unique ⟨?_, ?_⟩ ⟨Category.comp_id f, red.map_id _⟩⟩
+  · rw [← Category.assoc, h1, Category.id_comp]
+  · rw [red.map_comp, h2, IsIso.inv_hom_id]
+
 /-! ### Pushouts -/
 
 /-- **Étale maps have pushouts along all maps** (`proofs.md`, 8.1 (d) and 9.2 (c)). They are étale, and `red` preserves them. -/

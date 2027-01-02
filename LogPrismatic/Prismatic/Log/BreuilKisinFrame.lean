@@ -56,22 +56,29 @@ theorem _root_.TauCeti.X_pow_dvd_of_coe {n : ℕ} {f : Polynomial W} (h : (Power
 
 omit [Fact p.Prime] in
 /-- If `f` has a unit as leading coefficient and all other coefficients are divisible by `p`, then `X ^ deg f` is in `(p, f)`. -/
-theorem _root_.TauCeti.X_pow_natDegree_mem {f : Polynomial W} (hf : f.IsWeaklyEisensteinAt (Ideal.span {(p : W)}))
+theorem _root_.TauCeti.polynomial_X_pow_natDegree_mem {f : Polynomial W} (hf : f.IsWeaklyEisensteinAt (Ideal.span {(p : W)}))
     (hu : IsUnit f.leadingCoeff) :
-    (PowerSeries.X : W⟦X⟧) ^ f.natDegree ∈ Ideal.span {(p : W⟦X⟧)} ⊔ Ideal.span {(f : W⟦X⟧)} := by
-  have h1 : (p : W⟦X⟧) ∣ (f : W⟦X⟧) - PowerSeries.C f.leadingCoeff * PowerSeries.X ^ f.natDegree := by
-    rw [← map_natCast (PowerSeries.C (R := W)), PowerSeries.C_dvd_iff_dvd_coeff]
+    (Polynomial.X : Polynomial W) ^ f.natDegree ∈ Ideal.span {(p : Polynomial W)} ⊔ Ideal.span {f} := by
+  have h1 : (p : Polynomial W) ∣ f - Polynomial.C f.leadingCoeff * Polynomial.X ^ f.natDegree := by
+    rw [← map_natCast (Polynomial.C (R := W)), Polynomial.C_dvd_iff_dvd_coeff]
     intro n
-    rw [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow, Polynomial.coeff_coe]
+    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
     split_ifs with h
     · subst h; simp
     · rcases lt_or_gt_of_ne h with h | h
       · simpa using Ideal.mem_span_singleton.1 (hf.mem h)
       · simp [Polynomial.coeff_eq_zero_of_natDegree_lt h]
-  refine (Ideal.unit_mul_mem_iff_mem _ (hu.map (PowerSeries.C (R := W)))).1 ?_
-  have h2 := sub_mem (Ideal.mem_sup_right (S := Ideal.span {(p : W⟦X⟧)}) (Ideal.mem_span_singleton_self (f : W⟦X⟧)))
-    (Ideal.mem_sup_left (T := Ideal.span {(f : W⟦X⟧)}) (Ideal.mem_span_singleton.2 h1))
+  refine (Ideal.unit_mul_mem_iff_mem _ (hu.map (Polynomial.C (R := W)))).1 ?_
+  have h2 := sub_mem (Ideal.mem_sup_right (S := Ideal.span {(p : Polynomial W)}) (Ideal.mem_span_singleton_self f))
+    (Ideal.mem_sup_left (T := Ideal.span {f}) (Ideal.mem_span_singleton.2 h1))
   rwa [sub_sub_cancel] at h2
+
+omit [Fact p.Prime] in
+/-- The same statement for power series. -/
+theorem _root_.TauCeti.X_pow_natDegree_mem {f : Polynomial W} (hf : f.IsWeaklyEisensteinAt (Ideal.span {(p : W)}))
+    (hu : IsUnit f.leadingCoeff) :
+    (PowerSeries.X : W⟦X⟧) ^ f.natDegree ∈ Ideal.span {(p : W⟦X⟧)} ⊔ Ideal.span {(f : W⟦X⟧)} := by
+  simpa [Ideal.map_sup, Ideal.map_span] using Ideal.mem_map_of_mem Polynomial.coeToPowerSeries.ringHom (polynomial_X_pow_natDegree_mem hf hu)
 
 variable (W) in
 /-- The inclusion of the polynomials in one variable into the power series. -/

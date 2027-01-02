@@ -6,7 +6,9 @@ Authors: Nicolas Diaz-Wahl, Claude
 module
 
 public import LogPrismatic.Log.Logification
+public import Mathlib.Data.Finsupp.Order
 public import Mathlib.GroupTheory.Finiteness
+import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
 # Saturated monoids
@@ -21,6 +23,7 @@ some `n ≥ 1`. We state the second condition without the group completion: if `
 ## Main results
 
 * `Logification.isSaturatedMonoid`: the log ring associated with a saturated prelog ring is saturated.
+* `isFsMonoid_coord`: the monoid `ℕ ^ J` is finitely generated and saturated.
 * `IsSaturatedMonoid.of_bijective`: saturation is invariant under isomorphisms.
 
 ## Tau Ceti
@@ -56,6 +59,18 @@ theorem IsSaturatedMonoid.of_bijective (h : IsSaturatedMonoid N) {f : M →* N} 
     obtain ⟨z, hz⟩ := h.dvd_of_pow_dvd_pow hn (x := f x) (y := f y) (by simpa only [map_pow] using map_dvd f hxy)
     obtain ⟨z, rfl⟩ := hf.2 z
     exact ⟨z, hf.1 (hz.trans (map_mul f y z).symm)⟩
+
+/-- The monoid `ℕ ^ J` for a finite set `J` is finitely generated and saturated. -/
+theorem isFsMonoid_coord (J : Type*) [Finite J] : IsFsMonoid (Multiplicative (J →₀ ℕ)) where
+  fg := have : AddMonoid.FG (J →₀ ℕ) := Module.Finite.iff_addMonoid_fg.mp inferInstance; inferInstance
+  isSaturatedMonoid :=
+    { isCancelMul := inferInstance
+      dvd_of_pow_dvd_pow {n} hn {x y} h := by
+        obtain ⟨z, hz⟩ := h
+        have h1 : y.toAdd ≤ x.toAdd := fun j ↦ by
+          have h2 : n * x.toAdd j = n * y.toAdd j + z.toAdd j := DFunLike.congr_fun (congrArg Multiplicative.toAdd hz) j
+          exact Nat.le_of_mul_le_mul_left (h2 ▸ Nat.le_add_right _ _) (Nat.pos_of_ne_zero hn)
+        exact ⟨.ofAdd (x.toAdd - y.toAdd), congrArg Multiplicative.ofAdd (add_tsub_cancel_of_le h1).symm⟩ }
 
 namespace Logification
 
