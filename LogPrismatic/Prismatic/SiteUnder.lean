@@ -19,6 +19,7 @@ finite products. This is used for relative sites, see `proofs.md`, 10.8.
 
 * Instances of `HasFlatPushouts` and `HasEpiProjections` for `StructuredArrow.proj B G ⋙ U`.
 * `isEquivalence_proj_of_isInitial`: if `B` is initial, this is the category `𝒞`.
+* `nonempty_isInitial_structuredArrow`: if `G` is an equivalence, there is an initial object.
 
 ## Tau Ceti
 
@@ -44,7 +45,7 @@ instance IsOpfiberedInGroupoids.structuredArrow_proj : IsOpfiberedInGroupoids (S
     exact (congrArg (X.hom ≫ G.map ·) hk).trans (StructuredArrow.w g)
 
 /-- Pushouts along flat maps lift along functors that are opfibered in groupoids. -/
-theorem HasFlatPushouts.of_isOpfiberedInGroupoids {ℰ : Type*} [Category* ℰ] (V : ℰ ⥤ 𝒞) [IsOpfiberedInGroupoids V]
+theorem HasFlatPushouts.comp_of_isOpfiberedInGroupoids {ℰ : Type*} [Category* ℰ] (V : ℰ ⥤ 𝒞) [IsOpfiberedInGroupoids V]
     (U : 𝒞 ⥤ BoundedPrismCat.{u} p) [HasFlatPushouts U] : HasFlatPushouts (V ⋙ U) where
   exists_isPushout f g hf := by
     obtain ⟨D, h, i, sq, -⟩ := HasFlatPushouts.exists_isPushout (U := U) (V.map f) (V.map g) hf
@@ -53,7 +54,7 @@ theorem HasFlatPushouts.of_isOpfiberedInGroupoids {ℰ : Type*} [Category* ℰ] 
 
 variable (U : 𝒞 ⥤ BoundedPrismCat.{u} p)
 
-instance [HasFlatPushouts U] : HasFlatPushouts (StructuredArrow.proj B G ⋙ U) := .of_isOpfiberedInGroupoids _ _
+instance [HasFlatPushouts U] : HasFlatPushouts (StructuredArrow.proj B G ⋙ U) := .comp_of_isOpfiberedInGroupoids _ _
 
 section Product
 
@@ -88,5 +89,15 @@ theorem isEquivalence_proj_of_isInitial (hB : IsInitial B) : (StructuredArrow.pr
   faithful := ⟨fun h ↦ StructuredArrow.ext _ _ h⟩
   full := ⟨fun f ↦ ⟨StructuredArrow.homMk f (hB.hom_ext _ _), rfl⟩⟩
   essSurj := ⟨fun X ↦ ⟨StructuredArrow.mk (hB.to (G.obj X)), ⟨Iso.refl _⟩⟩⟩
+
+/-- If `G` is an equivalence, then the category of the objects `X` with a map `B ⟶ G X` has an initial object. -/
+theorem nonempty_isInitial_structuredArrow [G.IsEquivalence] : ∃ X : StructuredArrow B G, Nonempty (IsInitial X) := by
+  let e := G.objObjPreimageIso B
+  refine ⟨StructuredArrow.mk e.inv, ⟨IsInitial.ofUniqueHom (fun X ↦ StructuredArrow.homMk (G.preimage (e.hom ≫ X.hom)) ?_) fun X f ↦ ?_⟩⟩
+  · rw [StructuredArrow.mk_hom_eq_self, G.map_preimage, e.inv_hom_id_assoc]
+  · refine StructuredArrow.ext _ _ (G.map_injective ?_)
+    refine .trans ?_ (G.map_preimage _).symm
+    rw [← StructuredArrow.w f]
+    exact (e.hom_inv_id_assoc _).symm
 
 end TauCeti

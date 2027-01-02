@@ -1,6 +1,6 @@
 # General log prismatic theory: proofs
 
-This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7, in 10.13 for stage 8 (10.1 to 10.7) and in 11.17 for the first part of stage 9 (11.1 to 11.10). In section 10, on cohomology, the relative sites (10.8 to 10.10) are on paper only, and so are 11.11 to 11.15.
+This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7, in 10.13 for stage 8 and in 11.17 for the first part of stage 9 (11.1 to 11.10). In section 11 the parts 11.11 to 11.15 are on paper only.
 
 The Lean library imports only Mathlib and Tau Ceti.
 
@@ -1717,7 +1717,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 
 ## 10. Cohomology
 
-This is stage 8. It computes the cohomology of prismatic crystals on every site of sections 5 to 9 by an explicit complex. Everything up to 10.7 is proved in Lean; 10.8 to 10.10 are on paper only. The Lean files are listed in 10.13. The main results are:
+This is stage 8. It computes the cohomology of prismatic crystals on every site of sections 5 to 9 by an explicit complex. The Lean files are listed in 10.13. The main results are:
 
 - on an object of the site, vector bundles 𝓕 and their quotients 𝓕/J^m and 𝓕/I^k have no higher cohomology (10.4);
 - if S is an object that covers, with self-coproducts S^(n), the cohomology of the site is that of the complex 𝓕(S) → 𝓕(S^(1)) → 𝓕(S^(2)) → … (10.6). For framed objects this complex is explicit;
@@ -1852,14 +1852,14 @@ For item 1 of 7.9 this computes the cohomology of crystals over 𝒪_K, with and
 
 For comparisons with other cohomology theories one needs a fixed base prism, such as the Breuil–Kisin prism of 𝒪_K. The base carries a log structure too, for example ℕ → W⟦u⟧, 1 ↦ u.
 
-**10.8 (definition).** Let P₀ → R₀ and P → R be charts, R₀ → R a ring map and f: P₀ → P a homomorphism that is compatible with it. An object X of 𝒞(R, P) gives an object X|₀ of 𝒞(R₀, P₀): it has the same prism, with R₀ → R → A_X/I_X, and the monoid M_X ×_P P₀. Let B be an object of 𝒞(R₀, P₀). The category 𝒞((R, P)/B) has as objects the X in 𝒞(R, P) with a map B → X|₀ in 𝒞(R₀, P₀), and as morphisms the maps in 𝒞(R, P) that commute with the maps from B.
+**10.8 ✔ (definition).** Let P₀ → R₀ and P → R be charts, R₀ → R a ring map and f: P₀ → P a homomorphism that is compatible with it. An object X of 𝒞(R, P) gives an object X|₀ of 𝒞(R₀, P₀): it has the same prism, with R₀ → R → A_X/I_X, and the monoid M_X ×_P P₀. Let B be an object of 𝒞(R₀, P₀). The category 𝒞((R, P)/B) has as objects the X in 𝒞(R, P) with a map B → X|₀ in 𝒞(R₀, P₀), and as morphisms the maps in 𝒞(R, P) that commute with the maps from B.
 
 - (T1) and (T3) hold for M_X ×_P P₀ → P₀, because its fibres are fibres of M_X → P, and (T2) is clear. So X|₀ is defined.
 - For P₀ = P = {1}, a bounded prism B = (A, I) and R₀ = A/I this is 𝒫(R/A) of 5.5.
 - If B is an initial object of 𝒞(R₀, P₀), then 𝒞((R, P)/B) = 𝒞(R, P).
 - X ↦ X|₀ preserves pushouts along flat maps and finite products, because these are determined by their prisms and by the monoids in 6.6. So 𝒞((R, P)/B) has them, and they are those of 𝒞(R, P). The results of 5.5, 5.7, 5.9, 5.11 and 10.4 hold for it, with all covers.
 
-**10.9 (relative framings).** Assume
+**10.9 ✔ (relative framings).** Assume
 
 - (P2) P₀ and P are integral, f: P₀^gp → P^gp is injective, and P^gp/P₀^gp is a free abelian group, with a basis given by the classes of elements (b_j)_{j ∈ N} of P^gp;
 - the ideal of B is principal, and s₀: P₀ → M_B is a section of rank one.
@@ -1876,7 +1876,7 @@ Let (x_j)_{j ∈ N′} be a family in R. A *relative framing* of an object X is 
 
 *Example (semistable reduction).* Let P₀ = ℕ and B = (W⟦u⟧, (E)) with 1 ↦ u, over R₀ = 𝒪_K (7.9, item 1). Let R = 𝔖_R/E be a framed chart as in item 2 of 7.9, with T₁⋯T_m = u, P = ℕ^d and f(1) = e₁ + … + e_m. Then P^gp/P₀^gp = ℤ^d/ℤ(e₁ + … + e_m) is free with the basis e₂, …, e_d. By (b) S = 𝔖_R is a relative framed object. S^(1) is obtained from 𝔖_R by adjoining d − 1 units v₂, …, v_d ∈ 1 + (E) with δ(v_j) = 0. In S^(1) we have p₁(T_j) = v_jp₀(T_j) for j ≥ 2, and p₁(T₁) = (v₂⋯v_m)^{−1}p₀(T₁), so that p₁(u) = p₀(u). In the absolute site there are d units, and p₀(u) ≠ p₁(u).
 
-**10.10 (base change).** Let B, B′ have the prisms (A, I) and (A′, I′), let R₀ = A/I and R₀′ = A′/I′, and let B → B′ be a map over a map R₀ → R₀′, where B′ is in 𝒞(R₀′, P₀). Put R′ = R ⊗_{R₀} R₀′. Let S be a relative framed object of 𝒞((R, P)/B) that is flat over B. Let S′ be the base change of S along A_S → A_{S′}, where A_{S′} is the completion of A_S ⊗_A A′.
+**10.10 ✔ (base change).** Let B, B′ have the prisms (A, I) and (A′, I′), let R₀ = A/I and R₀′ = A′/I′, and let B → B′ be a map over a map R₀ → R₀′, where B′ is in 𝒞(R₀′, P₀). Put R′ = R ⊗_{R₀} R₀′. Let S be a relative framed object of 𝒞((R, P)/B) that is flat over B. Let S′ be the base change of S along A_S → A_{S′}, where A_{S′} is the completion of A_S ⊗_A A′.
 
 (a) S′ is a relative framed object of 𝒞((R′, P)/B′), and S′^(n) is the base change of S^(n). So for all m
 
@@ -1886,7 +1886,9 @@ and C(S′, 𝒪/J^m) = C(S, 𝒪/J^m) ⊗_{A/J^m} A′/J^m. All terms of C(S, �
 
 (b) If B → B′ is flat, then Hⁱ(𝒞((R′, P)/B′), 𝒪/J^m) = Hⁱ(𝒞((R, P)/B), 𝒪/J^m) ⊗_{A/J^m} A′/J^m.
 
-*Proof.* (a) An object Y of 𝒞((R′, P)/B′) is an object of 𝒞((R, P)/B) with a factorization of B → Y|₀ through B′. Indeed the map R₀′ → A_Y/I_Y is given by A′ → A_Y, and with R → A_Y/I_Y it gives the map from R′. By 5.3(b) and 6.4(a) the maps S′ → Y in 𝒞((R′, P)/B′) are the maps S → Y in 𝒞((R, P)/B), so they are the relative framings of Y. In the same way the maps from the base change of S^(n) to Y are families of n + 1 maps S → Y, so this is S′^(n). The formula for the rings is 5.3(b), because S^(n) is flat over S by 7.6(e), so flat over B.
+More generally let 𝓜 be a crystal of 𝒪/J^m-modules on 𝒞((R, P)/B), and let 𝓜′(Y) = 𝓜(Y) for Y in 𝒞((R′, P)/B′), where Y is regarded as an object over B. Then C(S′, 𝓜′) = C(S, 𝓜) ⊗_{A/J^m} A′/J^m, and (b) holds for 𝓜 and 𝓜′.
+
+*Proof.* (a) An object Y of 𝒞((R′, P)/B′) is an object of 𝒞((R, P)/B) with a factorization of B → Y|₀ through B′. Indeed the map R₀′ → A_Y/I_Y is given by A′ → A_Y, and with R → A_Y/I_Y it gives the map from R′. By 5.3(b) and 6.4(a) the maps S′ → Y in 𝒞((R′, P)/B′) are the maps S → Y in 𝒞((R, P)/B), so they are the relative framings of Y. In the same way the maps from the base change of S^(n) to Y are families of n + 1 maps S → Y, so this is S′^(n). The formula for the rings is 5.3(b), because S^(n) is flat over S by 7.6(e), so flat over B. For a crystal 𝓜 we have 𝓜′(S′^(n)) = 𝓜(S^(n)) ⊗ A_{S′^(n)}/J^m over A_{S^(n)}/J^m, and by the formula for the rings this is 𝓜(S^(n)) ⊗_{A/J^m} A′/J^m.
 
 (b) By 5.1(a) A/J^m → A′/J^m is flat, and tensor products with flat modules commute with cohomology. ∎
 
@@ -1914,7 +1916,7 @@ For formal schemes that are not affine 10.6(c) holds in the situation of 11.9, w
 
 *Not contained in this section:* the comparison with differential forms, crystalline and étale cohomology; finiteness; the products on Hⁱ(𝒞, 𝒪), which exist because C(S, 𝒪) is a cosimplicial ring; crystals on the complement of V(p, I).
 
-In Lean, test 2 is proved for every prism A ≠ 0. Test 3 is proved for k = 𝔽_p, with H⁰(𝒫(𝔽_p), 𝒪) ≅ ℤ_p, and its second part for all crystals in vector bundles. Of test 4 the statement on 𝒪̄ is proved for k = 𝔽_p, together with H¹(𝒫(𝔽_p), 𝒪̄) = 0. The claim on cλ is on paper only, and so is test 5. Test 1 is part of the proof of 10.7(a).
+In Lean, test 2 is proved for every prism A ≠ 0. Test 3 is proved for k = 𝔽_p, with H⁰(𝒫(𝔽_p), 𝒪) ≅ ℤ_p, and its second part for all crystals in vector bundles. Of test 4 the statement on 𝒪̄ is proved for k = 𝔽_p, together with H¹(𝒫(𝔽_p), 𝒪̄) = 0. The claim on cλ is on paper only. Test 1 is part of the proof of 10.7(a). Test 5 is proved for every chart with P = P₀, R = R₀ and P integral: the relative site has an initial object. So over the log point H¹(𝒞/B, 𝒪̄) = 0 for every B, while H¹(𝒞, 𝒪̄) ≠ 0 by test 4. Also proved: ℕ → ℕ², 1 ↦ e₁ + e₂, satisfies (P2) with one basis element and not with the empty family, multiplication by 2 on ℕ does not satisfy it for any family, and base change keeps initial objects.
 
 **10.13 (Lean files).** Paths are relative to `LogPrismatic/LogPrismatic/`. All files are in the state "proved, not offered".
 
@@ -1931,7 +1933,13 @@ In Lean, test 2 is proved for every prism A ≠ 0. Test 3 is proved for k = 𝔽
 | `Prismatic/Cohomology/Acyclic.lean` | 10.3 and 10.4 for prismatic sites | [I], §§1.1, 1.8 |
 | `Prismatic/Cohomology/{Cech,Crystal}.lean` | 10.6 for every site with a Čech object, and 10.7 | [I], §1.8; [III], §7.4; [IV], §8.20 |
 | `Prismatic/Cohomology/Log.lean` | 10.6 for 𝒞(R, P) and 𝒞(R, 𝓛) | [IV], §§8.18 to 8.20 |
-| `Examples/Cohomology.lean` | 10.11 | |
+| `Sites/LinearCech.lean` | the general part of 10.10(b): base change of Čech complexes of modules; no prisms | [I], §1.8 |
+| `Log/RelativeGroupBasis.lean` | (P2) in 10.9; no prisms | none |
+| `Prismatic/SiteUnder.lean` | the general part of 10.8: objects with a map from a fixed one; no log structures | [I], §1.1 |
+| `Prismatic/Log/{RelativeSite,RelativeFraming}.lean` | 10.8, 10.9 | [IV], §§8.18 to 8.20 |
+| `Prismatic/Log/RelativeBaseChange.lean` | 10.10(a) | [IV], §8.21 |
+| `Prismatic/Cohomology/{Linear,RelativeBaseChange}.lean` | cohomology as a module over A/J^m; 10.10(b) | [I], §1.8; [IV], §8.21 |
+| `Examples/{Cohomology,RelativeSite}.lean` | 10.11 | |
 
 | Statement | Lean |
 |---|---|
@@ -1942,9 +1950,12 @@ In Lean, test 2 is proved for every prism A ≠ 0. Test 3 is proved for k = 𝔽
 | 10.5 | `IsCoveringObject`, `SectionsIso.cohomologyEquiv`, `SectionsIso.cohomologyEquiv_naturality` |
 | 10.6 | `IsCechObject.cohomologyEquiv`; (a), (b) `ChartedLogPrism.IsFramed.cohomologyEquiv`; (c) `LogPrismOver.cohomologyEquiv`, with `LogPrismOver.exists_isCechObject_of_isFramed`; (d) `ChartedLogPrism.IsFramed.cohomologyEquivOfIsFramed`, `ChartedLogPrism.IsFramed.cohomologyEquivRestrict`, `ChartedLogPrism.IsFramed.cohomologyEquivOfIsClosedUnderFlat`, in general `IsCechObject.cohomologyEquivOfFunctor`, `IsCechObject.cohomologyEquivOfIsEquivalence` |
 | 10.7 | (a) `IsCechObject.cohomologyZeroEquiv`, `CoproductNerve.d_zero_eq_zero_iff`, `IsCoverAcyclic.initialEquiv`, `IsCoverAcyclic.subsingleton_H_of_isInitial`; (b) `PrismaticVectorBundle.exists_map_eq`, `PrismaticVectorBundle.exists_connecting`; (c) `OModule.frobeniusAb`, `FCrystal.frobeniusAb`, `FCrystal.IsEffective.frobeniusAb`, `IsCechObject.cohomologyEquiv_naturality` |
+| 10.8 | `ChartedLogPrism.restrict`, `RelativeLogPrism`, with the functor `RelativeLogPrism.toPrism`; products and pushouts `ChartedLogPrism.preservesFiniteProducts_restrict`, `HasFlatPushouts.comp_of_isOpfiberedInGroupoids`; covers `RelativeLogPrism.exists_isCover_isOrientable`; B initial `RelativeLogPrism.isEquivalence_toCharted` |
+| 10.9 | (P2) `RelativeGroupBasis`, `RelativeGroupBasis.ofBasis`; sections `IsLiftChart.exists_section_extending`; `RelativeLogPrism.IsRelative`, `RelativeLogPrism.IsFramed`; (a) `RelativeLogPrism.exists_universalFraming`, `RelativeLogPrism.IsFramed.exists_coproduct_of_framing`, `RelativeLogPrism.IsFramed.isCechObject`, `RelativeLogPrism.IsFramed.cohomologyEquiv`; (b) `RelativeLogPrism.exists_isFramed` |
+| 10.10 | `RelativeLogPrism.changeBase`, `RelativeLogPrism.IsBaseChange`, `RelativeLogPrism.IsBaseChange.existsUnique`, `RelativeLogPrism.exists_isBaseChange`; (a) `RelativeLogPrism.IsBaseChange.exists_isFramed`, `RelativeLogPrism.IsBaseChange.exists_coproductNerve`, `RelativeLogPrism.IsBaseChange.isPushout_level`, `RelativeLogPrism.isBaseChangeMap_cech`, `RelativeLogPrism.cechMap_d`, `RelativeLogPrism.isFlat_baseHom_coproductNerve`; (b) `RelativeLogPrism.exists_isBaseChangeMap_cohomology`, `RelativeLogPrism.IsFramed.exists_isBaseChangeMap_cohomology`, in general `ScalarAction.exists_isBaseChangeMap_homology` |
 | 10.11 | test 4 `LogPoint.nontrivial_H_one`, with `CoproductNerve.d_one_eq_zero`, `CoproductNerve.not_exists_d_zero_eq` and `BoundedPrismCat.IsUniversalSolution.notMem_adicIdeal` |
 
-Not formalized: 10.8 to 10.10; in 10.6(c) the description of the terms as products of the 𝓕(S_{i₀…i_n}); in 10.6(d) that the category of the transversal prisms with a principal ideal has the finite products that the theorem on subcategories assumes; the naturality of 10.5 in S; the remarks; the parts of the tests named at the end of 10.11.
+Not formalized: in 10.8 the comparison of the case P₀ = P = {1} with 𝒫(R/A); in 10.9 the example and, as in 7.6(d), the explicit description of S^(n) for n ≥ 2; in 10.6(c) the description of the terms as products of the 𝓕(S_{i₀…i_n}); in 10.6(d) that the category of the transversal prisms with a principal ideal has the finite products that the theorem on subcategories assumes; the naturality of 10.5 in S; the remarks; the parts of the tests named at the end of 10.11.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -1953,10 +1964,10 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *10.4(c)* is proved for every family of compatible ideals I′ ⊆ A such that the rings A/I′ are complete. So it also holds for 𝓔/J^m𝓔.
 - *10.7(b)* is stated without lim¹: compatible families of classes come from Hⁱ(𝒞, 𝓕), and there is a map from ∏ H^{i−1}(𝒞, 𝓕/J^m) whose image is the kernel of the map to the limit and whose kernel consists of the families (z_m − t(z_{m+1})).
 - *10.6(d).* For subcategories 𝒟 Lean uses the topology with finite covering families and assumes that 𝒟 has finite products, which are those of prisms, instead of using the 𝒦-topology. For two charts of the same log structure it is proved for strict maps of charts, as in 6.11; two charts are compared through a third one.
+- *10.9.* (P2) is used in the form that a homomorphism from P to a group is given by one on P₀ and by arbitrary values on the b_j, which are written as quotients of elements of P. `RelativeGroupBasis.ofBasis` proves this under (P2). Of P₀ and P only P has to be integral. The existence of universal framings and 7.6(a) are proved once, for changes of a section by homomorphisms P → Q → 1 + I, with Q = P in section 7 and Q = P^gp/P₀^gp here. The equivalences of 7.7 for the relative site are those for any Čech object, `IsCechObject.crystalEquivalence` and the two theorems after it.
+- *10.10.* R₀ and R₀′ can be any rings with maps to A/I and A′/I′. Base changes are given by their universal property, so the statements hold for every choice. In (b) the cohomology of the sheaf 𝓜 is a module over A/J^m by the endomorphisms of 𝓜 (`ScalarAction.Cohomology`), because sheaf cohomology in Mathlib consists of abelian groups.
 
-*Plan for the rest.* `Prismatic/Log/{RelativeSite, RelativeFraming, RelativeBaseChange}.lean` for 10.8 to 10.10, which belong to [IV], §§8.18 to 8.21. They are independent of the files above, except that 10.9(a) uses `IsCechObject.cohomologyEquiv`.
-
-*Replacing parts of this section.* 10.2, 10.3, 10.5, the exactness in 10.4(a) and the sequence in 10.7(b) are general and may appear in Tau Ceti or Mathlib in another form. The rest uses only their statements. Tau Ceti plans 10.4 for 𝒪 and 𝒪̄ in [I], §1.1, and has the beginning of (A2), the sheaf property, under review.
+*Replacing parts of this section.* 10.2, 10.3, 10.5, the exactness in 10.4(a), the sequence in 10.7(b) and the base change of complexes in 10.10(b) are general and may appear in Tau Ceti or Mathlib in another form. The rest uses only their statements. Tau Ceti plans 10.4 for 𝒪 and 𝒪̄ in [I], §1.1, and has the beginning of (A2), the sheaf property, under review.
 
 ## 11. Formal schemes that are not affine, and the strict site of the literature
 
