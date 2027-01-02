@@ -5,6 +5,7 @@ Authors: Nicolas Diaz-Wahl, Claude
 -/
 module
 
+public import LogPrismatic.Prismatic.Etale.CoverOver
 public import LogPrismatic.Crystal.FiberDescent
 public import LogPrismatic.Prismatic.Log.LogPrismRestrict
 public import LogPrismatic.Prismatic.Log.LogPrismSite
@@ -70,19 +71,13 @@ theorem exists_etaleCover (X : LogPrismOver 𝓛) {ι : Type} [Finite ι] {B : �
     (hB : (covers (SpfCat.ring R)).IsCovering fun i ↦ fromSelf (X := SpfCat.ring R) (B i)) :
     ∃ (Y : ι → LogPrismOver 𝓛) (f : ∀ i, X ⟶ Y i), (∀ i, isEtale p ((toPrism 𝓛).map (f i))) ∧
       isCover p (BoundedPrismCat.lift fun i ↦ (toPrism 𝓛).map (f i)) ∧ ∀ i, Nonempty (Lift (B i).obj.hom (Y i)) := by
-  obtain ⟨C, f', h, hf', H⟩ := exists_isCovering_over (g := spfMap X.base) hB (selfMap (spfMap X.base)) (ofBase_selfMap _)
-  let C' (i : ι) : EtalePrism X.base.right := C i
-  let f₁ (i : ι) : EtalePrism.self X.base.right ⟶ C' i := f' i
-  have h1 (i : ι) : (EtalePrism.toPrism X.base.right).map (f₁ i) = (C' i).str := (Category.id_comp _).symm.trans (Under.w (f₁ i).hom)
-  have h2 : isCover p (BoundedPrismCat.lift fun i ↦ (C' i).str) := by
-    have h3 : isCover p (BoundedPrismCat.lift fun i ↦ (EtalePrism.toPrism X.base.right).map (f₁ i)) := hf'
-    rwa [show (fun i ↦ (EtalePrism.toPrism X.base.right).map (f₁ i)) = fun i ↦ (C' i).str from funext h1] at h3
-  let S (i : ι) : PrismsOver p R.ring := StructuredArrow.mk (X.base.hom ≫ (quotientRing p).map (C' i).str)
-  let g (i : ι) : X.base ⟶ S i := StructuredArrow.homMk (C' i).str rfl
+  obtain ⟨C, c, hc, hc', H⟩ := exists_etaleCover_over (spfMap X.base) hB
+  let S (i : ι) : PrismsOver p R.ring := StructuredArrow.mk (X.base.hom ≫ (quotientRing p).map (c i))
+  let g (i : ι) : X.base ⟶ S i := StructuredArrow.homMk (c i) rfl
   obtain ⟨Y, f, h4, h5, h6⟩ := X.exists_baseChange_family S g (fun S g ↦ (∀ i, isEtale p (g i).right) ∧
     isCover p (BoundedPrismCat.lift fun i ↦ (g i).right) ∧ ∀ i, ∃ r : (B i).obj.right.ring ⟶ (quotientRing p).obj (S i).right,
       (CompleteRing.toRing p).map (B i).obj.hom ≫ r = (S i).hom)
-    ⟨fun i ↦ (C' i).property, h2, fun i ↦ ⟨h i, (H i).2⟩⟩
+    ⟨hc, hc', H⟩
   exact ⟨Y, f, h4, h5, fun i ↦ ⟨⟨(h6 i).choose, (h6 i).choose_spec⟩⟩⟩
 
 /-! ### Descent -/
@@ -231,15 +226,6 @@ theorem isEquivalence_toTriples {𝓛₃ : PrelogStructure (structureRing p) (Sp
   Functor.isEquivalence_trans _ _
 
 end
-
-/-- Completed tensor products with étale algebras exist. -/
-theorem _root_.TauCeti.CompleteRing.exists_isPushout {f : R ⟶ R'} (hf : CompleteRing.isEtale p f) {S : CompleteRing.{u} p} (g : R ⟶ S) :
-    ∃ (T : CompleteRing.{u} p) (h : R' ⟶ T) (i : S ⟶ T), IsPushout ((ofRing p).map f) ((ofRing p).map g) ((ofRing p).map h) ((ofRing p).map i) ∧
-      CompleteRing.isEtale p i := by
-  obtain ⟨D, h, i, sq, hi, -⟩ := EtaleGeometry.exists_isPushout (f := (ofRing p).map f) hf ((ofRing p).map g)
-  obtain T | T := D
-  · exact ⟨T, h, i, sq, hi⟩
-  · exact hi.elim
 
 end LogPrismOver
 

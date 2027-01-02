@@ -18,12 +18,13 @@ There is no `sorry`, and only the three standard axioms of Lean are used.
 | 8 | log structures as sheaves on the étale site of Spf A, and the comparison with charts | `SheafLogPrism.toCharted` |
 | 9 | the log site of a ring with any log structure; étale descent for crystals; no global chart is needed | `LogPrismOver`, `LogPrismOver.isEquivalence_fCrystalToDatum` |
 | 10 | cohomology of prismatic and log prismatic crystals: no higher cohomology on the objects of the site, and an explicit Čech complex for the whole site; a class over the log point that comes from the log structure | `IsCoverAcyclic.subsingleton_ext`, `IsCechObject.cohomologyEquiv`, `ChartedLogPrism.IsFramed.cohomologyEquiv` |
+| 11.1 to 11.10 | the log site of a formal scheme with a log structure, affine or not; crystals and F-crystals on it are crystals on the members of an open cover with descent data on the intersections | `LogPrismOverFunctor`, `FormalScheme.points`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum_openCover` |
 
 Each definition has a test that would fail if the definition were wrong (folder `LogPrismatic/Examples`).
 
 ## What is only on paper
 
-- Formal schemes that are not affine, étale descent over them, and the comparison with the strict site of Du–Liu–Moon–Shimizu (section 11; also 8.10(b), 9.10(b), 9.14).
+- The étale site of a formal scheme that is not affine, log structures on it, and the comparison with the strict site of Du–Liu–Moon–Shimizu (11.11 to 11.15; also 8.10(b), 9.10(b), 9.14). In Lean a log structure on a formal scheme X is a compatible family of log structures on all Spf T → X.
 - Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
 - Cohomology of relative log sites over a base prism, and flat base change for it (10.8 to 10.10).

@@ -126,6 +126,24 @@ theorem isIso_lift {Z : BoundedPrismCat.{u} p} {f : ∀ i, Z ⟶ X i} (hf : IsDi
   have h2 : IsIso ((PrismCat.isBounded.{u} p).ι.map (lift f)) := (PrismCat.isIso_iff_bijective _).mpr h1
   exact isIso_of_reflects_iso (lift f) (PrismCat.isBounded.{u} p).ι
 
+variable {X} in
+/-- **A disjoint cover of a prism** is a product cone. -/
+theorem nonempty_isLimit_of_isDisjointCover {Z : BoundedPrismCat.{u} p} {f : ∀ i, Z ⟶ X i} (hf : IsDisjointCover f) :
+    Nonempty (IsLimit (Fan.mk Z f)) := by
+  have := isIso_lift hf
+  exact ⟨IsLimit.ofIsoLimit (isLimitPi X) (Fan.ext (asIso (lift f)).symm fun i ↦ (IsIso.eq_inv_comp (lift f)).mpr (lift_proj X f i))⟩
+
+variable {X} in
+/-- A disjoint cover of `Spf A` restricts to one of `Spf (A / I)`. -/
+theorem _root_.TauCeti.EtaleGeometry.IsDisjointCover.ofPrism {Z : BoundedPrismCat.{u} p} {f : ∀ i, Z ⟶ X i} (hf : IsDisjointCover f) :
+    IsDisjointCover fun i ↦ (SpfCat.ofPrism p).map (f i) := by
+  have := isIso_lift hf
+  have h := (isDisjointCover_proj_spf X).iso_comp ((SpfCat.ofPrism p).mapIso (asIso (lift f)))
+  have h1 (i : ι) : (SpfCat.ofPrism p).map (f i) = (SpfCat.ofPrism p).map (lift f) ≫ (SpfCat.ofPrism p).map (proj X i) :=
+    (congrArg (SpfCat.ofPrism p).map (lift_proj X f i).symm).trans ((SpfCat.ofPrism p).map_comp _ _)
+  rw [funext h1]
+  exact h
+
 end BoundedPrismCat
 
 end TauCeti

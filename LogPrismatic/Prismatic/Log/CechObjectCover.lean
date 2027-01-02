@@ -5,9 +5,9 @@ Authors: Nicolas Diaz-Wahl, Claude
 -/
 module
 
-public import LogPrismatic.Prismatic.CechObject
+public import LogPrismatic.Prismatic.Etale.CechObjectProduct
 public import LogPrismatic.Prismatic.Log.EtaleBaseChange
-public import LogPrismatic.Prismatic.Log.LogPrismProduct
+public import LogPrismatic.Prismatic.Log.LogPrismSite
 public import LogPrismatic.Prismatic.Log.LogPrismChart
 public import LogPrismatic.Prismatic.Log.SelfCoproduct
 import LogPrismatic.Prismatic.Orientable
@@ -22,7 +22,7 @@ over the rings of the `S i` (`proofs.md`, 9.11). The objects `S i` need not be r
 ## Main results
 
 * `TauCeti.LogPrismOver.isCechObject_of_isLimit`.
-* `TauCeti.LogPrismOver.exists_coproduct_restrict`: the coproduct with one of the `S i`.
+* `TauCeti.LogPrismOver.exists_isUniversalLift`: the étale base change in the form needed for `IsCechObject.of_pieces`.
 * `TauCeti.LogPrismOver.exists_isCechObject_of_isFramed`: the case of framed log prisms over charts of the `𝓛 i`.
 * `TauCeti.LogPrismOver.exists_isCover_isOrientable`: every log prism has a cover with a principal ideal, as needed to apply
   `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence` and `IsCechObject.fCrystalEquivalence`.
@@ -51,48 +51,18 @@ namespace LogPrismOver
 variable {𝓛 : PrelogStructure (structureRing p) (SpfCat.ring R)} {𝓛' : PrelogStructure (structureRing p) (SpfCat.ring R')}
   {h : HomOver ((ofRing p).map f) 𝓛.monoid 𝓛'.monoid} (H : IsInverseImage h)
 
-/-- **Coproducts over `R` with a log prism over `R'`** are coproducts over `R'` with the étale base change. -/
-theorem existsUnique_restrict {Y : LogPrismOver 𝓛} {Y' S C : LogPrismOver 𝓛'} {a : Y ⟶ restrictObj H Y'}
-    (ha : ∀ (Z : LogPrismOver 𝓛') (k : Y ⟶ restrictObj H Z), ∃! l : Y' ⟶ Z, a ≫ (restrict H).map l = k) {i : Y' ⟶ C} {j : S ⟶ C}
-    (hC : ∀ (Z : LogPrismOver 𝓛') (k : Y' ⟶ Z) (k' : S ⟶ Z), ∃! l : C ⟶ Z, i ≫ l = k ∧ j ≫ l = k')
-    (Z : LogPrismOver 𝓛) (k : Y ⟶ Z) (k' : restrictObj H S ⟶ Z) :
-    ∃! l : restrictObj H C ⟶ Z, (a ≫ (restrict H).map i) ≫ l = k ∧ (restrict H).map j ≫ l = k' := by
-  -- the target lies over `R'`
-  obtain ⟨Z', hZ'⟩ := exists_toElements_obj H Z ((Lift.mk (f := f) (X := restrictObj H S) S.base.hom rfl).map k')
+/-- **The étale base change is a universal lift**: it is universal among the maps to log prisms over `R` with a map from `R'` (`proofs.md`, 9.11). -/
+theorem exists_isUniversalLift (hf : CompleteRing.isEtale p f) (Y : LogPrismOver 𝓛) :
+    ∃ (Y' : LogPrismOver 𝓛') (a : Y ⟶ restrictObj H Y'), isEtale p ((toPrism 𝓛).map a) ∧ IsUniversalLift (lifts f 𝓛) a ((toElements H).obj Y').val := by
+  obtain ⟨Y', a, ha, h⟩ := exists_etaleBaseChange H hf Y
+  refine ⟨Y', a, ha, fun Z z k ↦ ?_⟩
+  obtain ⟨Z', hZ'⟩ := exists_toElements_obj H Z z
   obtain rfl : restrictObj H Z' = Z := congrArg Functor.Elements.obj hZ'
-  have hr : S.base.hom ≫ (quotientRing p).map (Hom.base k').right = Z'.base.hom := by
-    have h1 := congr_arg_heq (fun z : (lifts f 𝓛).Elements ↦ z.val) hZ'
-    exact (congrArg Lift.hom (eq_of_heq h1)).symm
-  obtain ⟨k₁, hk₁⟩ := exists_restrict_map H k' hr
-  obtain ⟨k₂, hk₂, hk₂'⟩ := ha Z' k
-  obtain ⟨l, ⟨h1, h2⟩, h3⟩ := hC Z' k₂ k₁
-  refine ⟨(restrict H).map l, ⟨?_, ?_⟩, fun m ⟨h4, h5⟩ ↦ ?_⟩
-  · refine (Category.assoc _ _ _).trans (.trans ?_ hk₂)
-    exact congrArg (a ≫ ·) (((restrict H).map_comp i l).symm.trans (congrArg _ h1))
-  · exact ((restrict H).map_comp j l).symm.trans ((congrArg _ h2).trans hk₁)
-  · have h6 : C.base.hom ≫ (quotientRing p).map (Hom.base m).right = Z'.base.hom := by
-      have h7 : S.base.hom ≫ (quotientRing p).map (Hom.base j).right = C.base.hom := StructuredArrow.w (Hom.base j)
-      have h8 : (Hom.base j).right ≫ (Hom.base m).right = (Hom.base k').right := congrArg (fun k ↦ (Hom.base (𝓛 := 𝓛) k).right) h5
-      refine (congrArg (· ≫ (quotientRing p).map (Hom.base m).right) h7.symm).trans (.trans ?_ hr)
-      refine (Category.assoc _ _ _).trans (congrArg (S.base.hom ≫ ·) ?_)
-      exact ((quotientRing p).map_comp _ _).symm.trans (congrArg (quotientRing p).map h8)
-    obtain ⟨m', hm'⟩ := exists_restrict_map H m h6
-    refine hm'.symm.trans (congrArg _ (h3 m' ⟨hk₂' _ ?_, (restrict H).map_injective ?_⟩))
-    · refine .trans ?_ h4
-      refine .trans ?_ (Category.assoc _ _ _).symm
-      exact congrArg (a ≫ ·) (((restrict H).map_comp i m').trans (congrArg (_ ≫ ·) hm'))
-    · exact ((restrict H).map_comp j m').trans ((congrArg (_ ≫ ·) hm').trans (h5.trans hk₁.symm))
-
-/-- The coproduct of a log prism over `R` and a Čech object over an étale `R`-algebra `R'` (`proofs.md`, 9.11 (b)). It lies over `R'`. -/
-theorem exists_coproduct_restrict (hf : CompleteRing.isEtale p f) {S : LogPrismOver 𝓛'} (hS : IsCechObject (toPrism 𝓛') S) (Y : LogPrismOver 𝓛)
-    (hY : ((toPrism 𝓛).obj Y).prism.IsOrientable) : ∃ (C : LogPrismOver 𝓛') (i : Y ⟶ restrictObj H C) (j : S ⟶ C),
-      isFlat p ((toPrism 𝓛).map i) ∧ ∀ (Z : LogPrismOver 𝓛) (k : Y ⟶ Z) (k' : restrictObj H S ⟶ Z),
-        ∃! l : restrictObj H C ⟶ Z, i ≫ l = k ∧ (restrict H).map j ≫ l = k' := by
-  obtain ⟨Y', a, ha, ha'⟩ := exists_etaleBaseChange H hf Y
-  obtain ⟨C, b, c, hb, hC⟩ := hS.exists_coproduct Y' (isOrientable_of_hom ((toPrism 𝓛).map a) hY)
-  refine ⟨C, a ≫ (restrict H).map b, c, ?_, existsUnique_restrict H ha' hC⟩
-  have hb' : isFlat p ((toPrism 𝓛).map ((restrict H).map b)) := isCover_le_isFlat _ hb
-  exact (congrArg (fun k ↦ isFlat p k) ((toPrism 𝓛).map_comp a ((restrict H).map b))).mpr ((isFlat p).comp_mem _ _ (isEtale_le_isFlat _ ha) hb')
+  obtain rfl : ((toElements H).obj Z').val = z := eq_of_heq (congr_arg_heq (fun z : (lifts f 𝓛).Elements ↦ z.val) hZ')
+  obtain ⟨l, hl, hl'⟩ := h Z' k
+  refine ⟨(restrict H).map l, ⟨hl, ((toElements H).map l).map_val⟩, fun m ⟨h1, h2⟩ ↦ ?_⟩
+  obtain ⟨m', hm'⟩ := exists_restrict_map H m (congrArg Lift.hom h2)
+  exact hm'.symm.trans (congrArg _ (hl' m' ((congrArg (a ≫ ·) hm').trans h1)))
 
 /-- Every log prism has a cover with a principal ideal. -/
 theorem exists_isCover_isOrientable (Y : LogPrismOver 𝓛) :
@@ -119,28 +89,13 @@ include hB hS
 
 /-- **Čech objects on the pieces of an étale cover** give a Čech object, their product (`proofs.md`, 9.11). -/
 theorem isCechObject_of_isLimit {P : LogPrismOver 𝓛} {π : ∀ i, P ⟶ restrictObj (Hr i) (S i)} (hP : IsLimit (Fan.mk P π)) :
-    IsCechObject (toPrism 𝓛) P where
-  isOrientable := by
-    have h1 := isLimitFanMkObjOfIsLimit (toPrism 𝓛) _ _ hP
-    exact isOrientable_of_hom (h1.conePointUniqueUpToIso (isLimitPi fun i ↦ (toPrism 𝓛).obj (restrictObj (Hr i) (S i)))).inv
-      (isOrientable_pi fun i ↦ (hS i).isOrientable)
-  exists_coproduct Y hY := by
-    choose Y' a ha ha' using fun i ↦ exists_etaleBaseChange (Hr i) (B i).property Y
-    choose C b c hb hC using fun i ↦ (hS i).exists_coproduct (Y' i) (isOrientable_of_hom ((toPrism 𝓛).map (a i)) hY)
-    have hb' (i : ι) : isCover p ((toPrism 𝓛).map ((restrict (Hr i)).map (b i))) := hb i
-    have key (i : ι) := existsUnique_restrict (Hr i) (ha' i) (hC i)
-    have hc : isCover p (BoundedPrismCat.lift fun i ↦ (toPrism 𝓛).map (a i ≫ (restrict (Hr i)).map (b i))) := by
-      have h1 := Y.isCover_of_etaleBaseChange hB (fun i ↦ isEtale_le_isFlat _ (ha i)) fun i Z k r ↦ by
-        obtain ⟨Z', hZ'⟩ := exists_toElements_obj (Hr i) Z r
-        obtain rfl : restrictObj (Hr i) Z' = Z := congrArg Functor.Elements.obj hZ'
-        obtain ⟨l, hl, -⟩ := ha' i Z' k
-        exact ⟨_, hl⟩
-      have h2 := isCover_lift_comp h1 hb'
-      exact (congrArg (fun k ↦ isCover p (BoundedPrismCat.lift k)) (funext fun i ↦ (toPrism 𝓛).map_comp (a i) ((restrict (Hr i)).map (b i)))).mpr h2
-    obtain ⟨D, δ, ⟨hD⟩, -⟩ := exists_isLimit_pi fun i ↦ restrictObj (Hr i) (C i)
-    refine ⟨D, Fan.IsLimit.lift hD fun i ↦ a i ≫ (restrict (Hr i)).map (b i), Fan.IsLimit.lift hD fun i ↦ π i ≫ (restrict (Hr i)).map (c i),
-      prismCover_of_isLimit hD hc (Fan.IsLimit.fac hD _), ?_⟩
-    exact existsUnique_of_isLimit hP hD key (Fan.IsLimit.fac hD _) (Fan.IsLimit.fac hD _)
+    IsCechObject (toPrism 𝓛) P := by
+  have (i : ι) := isEquivalence_toElements (Hr i)
+  refine .of_pieces (F := fun i ↦ lifts (B i).obj.hom 𝓛) (S := fun i ↦ (toElements (Hr i)).obj (S i)) (fun Y ↦ ?_)
+    (fun i ↦ .obj_of_isEquivalence (U := Functor.Elements.π (lifts (B i).obj.hom 𝓛) ⋙ toPrism 𝓛) (toElements (Hr i)) (hS i)) hP
+  choose Y' a ha ha' using fun i ↦ exists_isUniversalLift (Hr i) (B i).property Y
+  exact ⟨fun i ↦ (toElements (Hr i)).obj (Y' i), a, Y.isCover_of_etaleBaseChange hB (fun i ↦ isEtale_le_isFlat _ (ha i)) fun i Z k r ↦
+    ⟨_, (ha' i Z r k).exists.choose_spec.1⟩, ha'⟩
 
 /-- The Čech object of 9.11, together with the projections to the given objects. -/
 theorem exists_isCechObject : ∃ (P : LogPrismOver 𝓛) (π : ∀ i, P ⟶ restrictObj (Hr i) (S i)), Nonempty (IsLimit (Fan.mk P π)) ∧
