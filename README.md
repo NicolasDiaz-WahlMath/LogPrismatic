@@ -28,8 +28,9 @@ Each definition has a test that would fail if the definition were wrong (folder 
 - That every étale scheme over the special fibre of a p-adic formal scheme X lifts to X (a part of 11.11(b)). In Lean it is proved only for affine X. For general X it is proved that the étale sites have the same sheaves.
 - Framed charts and semistable formal schemes as examples (item 2 of 7.9, 9.12 and 11.15).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
+- The comparison of log prismatic with log crystalline cohomology over a prism with the ideal (p), for framed charts of Cartier type, and with the log de Rham complex of a lift (section 12).
 
-Not contained at all: comparisons with étale, crystalline and de Rham cohomology, and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
+Not contained at all: comparisons with étale cohomology, comparisons with crystalline and de Rham cohomology over prisms whose ideal is not (p), and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
 
 ## How it was made
 
