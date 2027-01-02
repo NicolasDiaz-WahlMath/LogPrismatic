@@ -91,40 +91,53 @@ variable {N : Type*} (b : GroupBasis P N)
 noncomputable def rankOneCoeff (s : P →* X.monoid) (j : N) : X.base.ring :=
   (b.value ((X.deltaLogStructure.toStar X.natCast_mem_jacobson).comp s) j)⁻¹.val
 
-/-- **Sections with `δ_log = 0`** (`proofs.md`, 7.5(b)). -/
-theorem deltaLog_twist_eq_zero_iff (s : P →* X.monoid) (v : P →* oneAddUnits X.base.ideal) :
-    (∀ q, X.deltaLogStructure.deltaLog (twist s v q) = 0) ↔ ∀ j, DeltaRing.delta p ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val =
-      rankOneCoeff b s j * ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val ^ p := by
+/-- **Sections with `δ_log = 0`**, for changes of a section `s` by homomorphisms `P → Q → 1 + I`. The values of `δ_log` on `s` have to come
+from a homomorphism `c` on `Q`. For `Q = P` this is no condition, and for a quotient `Q` of `P` by `P₀` it says that `s` has `δ_log = 0` on
+`P₀`. -/
+theorem deltaLog_twist_comp_eq_zero_iff {Q : Type u} [CommMonoid Q] (b : GroupBasis Q N) {π : P →* Q}
+    (hπ : ∀ {G : Type u} [CommGroup G] {w w' : Q →* G}, w.comp π = w'.comp π → w = w') (s : P →* X.monoid)
+    {c : Q →* StarGroup X.base.ring X.natCast_mem_jacobson} (hc : c.comp π = (X.deltaLogStructure.toStar X.natCast_mem_jacobson).comp s)
+    (v : Q →* oneAddUnits X.base.ideal) :
+    (∀ q, X.deltaLogStructure.deltaLog (twist s (v.comp π) q) = 0) ↔
+      ∀ j, DeltaRing.delta p ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val =
+        (b.value c j)⁻¹.val * ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val ^ p := by
   let D := X.deltaLogStructure.toStar X.natCast_mem_jacobson
   let L : oneAddUnits X.base.ideal →* StarGroup X.base.ring X.natCast_mem_jacobson :=
     ((DeltaLogStructure.units p X.base.ring).toStar _).comp (oneAddUnits X.base.ideal).subtype
   have hL (u : oneAddUnits X.base.ideal) : D (X.isLiftChart.unitHom u) = L u :=
     StarGroup.ext (X.deltaLogStructure.deltaLog_eq_deltaLog_units (X.isLiftChart.apply_unitHom u))
-  have h1 : (∀ q, X.deltaLogStructure.deltaLog (twist s v q) = 0) ↔ L.comp v * D.comp s = 1 := by
-    refine ⟨fun h ↦ MonoidHom.ext fun q ↦ ?_, fun h q ↦ ?_⟩
-    · change L (v q) * D (s q) = 1
-      rw [← hL, ← map_mul]
-      exact StarGroup.ext (h q)
-    · have h2 : L (v q) * D (s q) = 1 := DFunLike.congr_fun h q
-      rw [← hL, ← map_mul] at h2
-      exact congrArg StarGroup.val h2
+  have h1 : (∀ q, X.deltaLogStructure.deltaLog (twist s (v.comp π) q) = 0) ↔ L.comp v * c = 1 := by
+    have h3 (q : P) : D (twist s (v.comp π) q) = (L.comp v * c) (π q) := by
+      change D (_ * _) = L (v (π q)) * c (π q)
+      rw [map_mul]
+      exact congrArg₂ _ (hL _) (DFunLike.congr_fun hc q).symm
+    refine ⟨fun h ↦ hπ (MonoidHom.ext fun q ↦ (h3 q).symm.trans (StarGroup.ext (h q))), fun h q ↦ ?_⟩
+    exact congrArg StarGroup.val ((h3 q).trans (DFunLike.congr_fun h (π q)))
   rw [h1]
-  have h2 (j : N) : b.value (L.comp v * D.comp s) j = b.value (1 : P →* _) j ↔
+  have h2 (j : N) : b.value (L.comp v * c) j = b.value (1 : Q →* _) j ↔
       DeltaRing.delta p ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val =
-        rankOneCoeff b s j * ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val ^ p := by
+        (b.value c j)⁻¹.val * ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val ^ p := by
     rw [b.value_mul, b.value_one, b.value_comp, mul_eq_one_iff_eq_inv, StarGroup.ext_iff]
-    change (DeltaLogStructure.units p X.base.ring).deltaLog _ = rankOneCoeff b s j ↔ _
-    rw [← ((((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).isUnit).pow p).mul_right_inj,
-      mul_comm (rankOneCoeff b s j)]
+    change (DeltaLogStructure.units p X.base.ring).deltaLog _ = _ ↔ _
+    rw [← ((((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).isUnit).pow p).mul_right_inj, mul_comm (b.value c j)⁻¹.val]
     exact Eq.congr_left ((DeltaLogStructure.units p X.base.ring).pow_mul_deltaLog ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ))
   exact ⟨fun h j ↦ (h2 j).mp (by rw [h]), fun h ↦ b.hom_ext fun j ↦ (h2 j).mpr (h j)⟩
 
+/-- **Sections with `δ_log = 0`** (`proofs.md`, 7.5(b)). -/
+theorem deltaLog_twist_eq_zero_iff (s : P →* X.monoid) (v : P →* oneAddUnits X.base.ideal) :
+    (∀ q, X.deltaLogStructure.deltaLog (twist s v q) = 0) ↔ ∀ j, DeltaRing.delta p ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val =
+      rankOneCoeff b s j * ((b.value v j : oneAddUnits X.base.ideal) : X.base.ringˣ).val ^ p :=
+  deltaLog_twist_comp_eq_zero_iff b (π := .id P) (fun h ↦ h) s rfl v
+
+/-- The homomorphism `P → (A, ∗)` given by `δ_log` of a section, for the image of the section. -/
+theorem toStar_comp_monoidHom (f : X ⟶ Y) (s : P →* X.monoid) :
+    (Y.deltaLogStructure.toStar Y.natCast_mem_jacobson).comp ((Hom.monoidHom f).comp s) =
+      (StarGroup.map (PrismsOver.ringHom (Hom.base f))).comp ((X.deltaLogStructure.toStar X.natCast_mem_jacobson).comp s) :=
+  MonoidHom.ext fun _ ↦ StarGroup.ext (Hom.deltaLog_monoidHom f _)
+
 theorem rankOneCoeff_comp (f : X ⟶ Y) (s : P →* X.monoid) (j : N) :
     rankOneCoeff b ((Hom.monoidHom f).comp s) j = PrismsOver.ringHom (Hom.base f) (rankOneCoeff b s j) := by
-  have h : (Y.deltaLogStructure.toStar Y.natCast_mem_jacobson).comp ((Hom.monoidHom f).comp s) =
-      (StarGroup.map (PrismsOver.ringHom (Hom.base f))).comp ((X.deltaLogStructure.toStar X.natCast_mem_jacobson).comp s) :=
-    MonoidHom.ext fun q ↦ StarGroup.ext (Hom.deltaLog_monoidHom f _)
-  rw [rankOneCoeff, h, b.value_comp, ← map_inv]
+  rw [rankOneCoeff, toStar_comp_monoidHom f, b.value_comp, ← map_inv]
   rfl
 
 end Twist
