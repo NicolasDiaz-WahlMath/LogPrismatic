@@ -127,22 +127,9 @@ noncomputable instance : Category (LogPrismOver 𝓛) where
   Hom := Hom
   id := Hom.id
   comp := Hom.comp
-  id_comp {X Y} f := Hom.ext' (Category.id_comp f.base) fun {B B'} k w w' x ↦ by
-    have h1 : B.str ≫ 𝟙 _ = 𝟙 X.base.right ≫ B.str := (Category.comp_id _).trans (Category.id_comp _).symm
-    refine (HomOver.comp_app (HomOver.id _) f.log (𝟙 _) k h1 w' (Category.id_comp k) w x).trans (congrArg _ ?_)
-    exact (HomOver.id_app (F := X.log.monoid) (𝟙 B) h1 x).trans (map_id_apply X.log.monoid B x)
-  comp_id {X Y} f := Hom.ext' (Category.comp_id f.base) fun {B B'} k w w' x ↦ by
-    have h1 : B'.str ≫ 𝟙 _ = 𝟙 Y.base.right ≫ B'.str := (Category.comp_id _).trans (Category.id_comp _).symm
-    refine (HomOver.comp_app f.log (HomOver.id _) k (𝟙 _) w' h1 (Category.comp_id k) w x).trans ?_
-    exact (HomOver.id_app (F := Y.log.monoid) (𝟙 B') h1 _).trans (map_id_apply Y.log.monoid B' _)
-  assoc {X Y Z W} f g h := Hom.ext' (Category.assoc f.base g.base h.base) fun {B B'} k w w' x ↦ by
-    obtain ⟨C, a, b, sq, hb, rfl⟩ := HomOver.exists_factor (g := f.base.right) (g' := g.base.right ≫ h.base.right) k w'
-    obtain ⟨D, c, d, sq', hd, rfl⟩ := HomOver.exists_factor (g := g.base.right) (g' := h.base.right) b hb
-    have h1 : ofBase B ≫ a ≫ c = (f.base.right ≫ g.base.right) ≫ ofBase D := by rw [reassoc_of% sq.w, sq'.w, Category.assoc]
-    refine (HomOver.comp_app (f.log.comp g.log) h.log (a ≫ c) d h1 hd (Category.assoc _ _ _) w x).trans ?_
-    refine Eq.trans ?_ (HomOver.comp_app f.log (g.log.comp h.log) a (c ≫ d) sq.w hb rfl w' x).symm
-    exact (congrArg _ (HomOver.comp_app f.log g.log a c sq.w sq'.w rfl h1 x)).trans
-      (HomOver.comp_app g.log h.log c d sq'.w hd rfl hb _).symm
+  id_comp f := Hom.ext' (Category.id_comp f.base) fun k w w' x ↦ f.log.id_comp_app k w w' x
+  comp_id f := Hom.ext' (Category.comp_id f.base) fun k w w' x ↦ f.log.comp_id_app k w w' x
+  assoc f g h := Hom.ext' (Category.assoc f.base g.base h.base) fun k w w' x ↦ f.log.comp_assoc_app g.log h.log k w w' x
 
 variable (𝓛) in
 /-- The functor `U` to bounded prisms over `R`. -/

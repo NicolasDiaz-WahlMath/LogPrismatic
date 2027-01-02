@@ -87,6 +87,17 @@ theorem IsMonoidSheaf.isUnit (hF : IsMonoidSheaf T F) (hf : T.IsCovering f) {x :
     exact (IsUnit.of_mul_eq_one _ h1).mul_left_cancel (h1.trans h2.symm)
   exact .of_mul_eq_one z (hF.ext hf fun i ↦ by rw [map_mul, hz, hy, map_one])
 
+/-- **Divisibility in a sheaf of cancellative monoids is local.** -/
+theorem IsMonoidSheaf.dvd (hF : IsMonoidSheaf T F) (hc : ∀ Z, IsCancelMul (F.obj Z)) (hf : T.IsCovering f) {x y : F.obj X}
+    (h : ∀ i, (F.map (f i)).hom y ∣ (F.map (f i)).hom x) : y ∣ x := by
+  choose s hs using h
+  obtain ⟨z, hz, -⟩ := hF.existsUnique hf s fun i j Z a b e ↦ by
+    have := hc Z
+    have h1 {k : ι} (c : Y k ⟶ Z) : (F.map (f k ≫ c)).hom x = (F.map (f k ≫ c)).hom y * (F.map c).hom (s k) := by
+      rw [map_comp_apply, map_comp_apply, hs, map_mul]
+    exact mul_left_cancel (a := (F.map (f i ≫ a)).hom y) ((h1 a).symm.trans (by rw [e]; exact h1 b))
+  exact ⟨z, hF.ext hf fun i ↦ by rw [map_mul, hz, hs]⟩
+
 end
 
 /-- **Locally bijective maps** `F ⟶ G` (`proofs.md`, 8.2 (b)). If `G` is a sheaf, this means that it is the sheaf associated with `F`. -/

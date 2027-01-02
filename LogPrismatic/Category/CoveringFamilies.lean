@@ -26,6 +26,7 @@ not mention rings, so that the same results apply to prisms and to the étale si
 ## Main results
 
 * `CoveringFamilies.hasUniqueGluing_of_isSheaf`: sheaves have unique gluing.
+* `CoveringFamilies.isSheaf_iff_hasUniqueGluing`: the two conditions are equivalent.
 
 ## Tau Ceti
 
@@ -86,6 +87,22 @@ theorem hasUniqueGluing_of_isSheaf {G : 𝒞 ⥤ Type t} (h : Presieve.IsSheaf T
       ⟨_, inferInstance, Y, f, fun i ↦ Sieve.le_generate _ _ _ (Presieve.ofArrows.mk i), hf⟩)
     exact (Presieve.isSheafFor_arrows_iff _ _).mp ((Presieve.isSheafFor_iff_generate _).mpr h1) s
       fun i j Z a b e ↦ hs i j a.unop b.unop (congrArg Quiver.Hom.unop e)
+
+theorem isSheaf_of_hasUniqueGluing {G : 𝒞 ⥤ Type t} (h : T.HasUniqueGluing G) : Presieve.IsSheaf T.topology (unopUnop 𝒞 ⋙ G) :=
+  fun X S ⟨ι, hι, Y, f, hf, hc⟩ x hx ↦ by
+    have hx' {Y Y' Z : 𝒞} (g : X.unop ⟶ Y) (g' : X.unop ⟶ Y') (hg : S g.op) (hg' : S g'.op) (a : Y ⟶ Z) (b : Y' ⟶ Z) (e : g ≫ a = g' ≫ b) :
+        G.map a (x g.op hg) = G.map b (x g'.op hg') := hx a.op b.op hg hg' (congrArg Quiver.Hom.op e)
+    obtain ⟨t, ht, hu⟩ := h f hc (fun i ↦ x (f i).op (hf i)) fun i j Z a b e ↦ hx' (f i) (f j) _ _ a b e
+    refine ⟨t, fun Z g hg ↦ ?_, fun t' ht' ↦ hu t' fun i ↦ ht' _ (hf i)⟩
+    obtain ⟨B, k, l, w, hl⟩ := T.exists_baseChange hc g.unop
+    refine (h l hl (fun i ↦ G.map (l i) (x g hg)) fun i j W a b e ↦ ?_).unique (fun i ↦ ?_) fun i ↦ rfl
+    · rw [← G.map_comp_apply, ← G.map_comp_apply, e]
+    · refine (G.map_comp_apply g.unop (l i) t).symm.trans ((congrArg (fun m ↦ G.map m t) (w i)).symm.trans ?_)
+      exact (G.map_comp_apply _ _ _).trans ((congrArg (G.map (k i)) (ht i)).trans (hx' (f i) g.unop (hf i) hg (k i) (l i) (w i)))
+
+/-- **The sheaf condition** for the topology in terms of elements. -/
+theorem isSheaf_iff_hasUniqueGluing {G : 𝒞 ⥤ Type t} : Presieve.IsSheaf T.topology (unopUnop 𝒞 ⋙ G) ↔ T.HasUniqueGluing G :=
+  ⟨hasUniqueGluing_of_isSheaf, isSheaf_of_hasUniqueGluing⟩
 
 end CoveringFamilies
 

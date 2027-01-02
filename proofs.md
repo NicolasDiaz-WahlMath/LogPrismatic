@@ -1310,7 +1310,7 @@ This is the sheaf version of 6.10. The log ring M^a is replaced by the log struc
 - *Saturation.* [DLMS] assume that 𝓜 is saturated. This holds automatically: P_B^a is saturated if P is, and so is 𝓜̄ ≅ P^a. If x ∈ 𝓜(B)^gp and xⁿ ∈ 𝓜(B) for some n ≥ 1, the image x̄ of x in 𝓜̄(B)^gp lies in 𝓜̄(B). The kernel of 𝓜(B)^gp → 𝓜̄(B)^gp is 1 + IB, so x ∈ 𝓜(B).
 - *The remaining conditions.* In [DLMS] the map to (X, M_X) has to have a saturated chart étale locally, which is the case, since P is a chart of both sides. Covers have to be strict, which is automatic by 8.9(b). Maps agree by definition. ∎
 
-So the results of section 7 are results on the strict log prismatic site of the literature, for log formal schemes Spf R with a chart. The proof of 8.10(b) is not planned for Lean: it needs the étale site of formal schemes.
+So the results of section 7 are results on the strict log prismatic site of the literature, for log formal schemes Spf R with a chart. In Lean 8.10(b) is not stated separately: 11.14 is proved there, for every p-adic formal scheme X.
 
 *Remark (integral instead of fs).* [IV, §8.20] also has the variant with integral log structures. For P integral, 𝒞^sh(R, P) is its strict part, by the same proof.
 
@@ -1390,7 +1390,7 @@ In Lean, test 1 says that B ↦ M_B^a is not a sheaf for the zero chart ℕ → 
 
 Here `PrelogStructure` stands for `EtaleGeometry.PrelogStructure`. The files in the folder `Etale/` are written for all étale sites, see 9.15.
 
-Not formalized: 8.10(b), which needs the étale site of formal schemes; the definition of saturated log structures, which only 8.10(b) uses; the remarks, except the example in 8.11; the parts of the tests named at the end of 8.13.
+Not formalized: 8.10(b) in the form stated here, see 11.14 for the general statement, which is in Lean; the remarks, except the example in 8.11; the parts of the tests named at the end of 8.13.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -1661,7 +1661,7 @@ In Lean, the log structure of test 1 is the one associated with the free monoids
 
 *Affine case.* Let X = Spf R. Affine formal schemes that are étale over X form a basis of its étale site, and they are the Spf S with S in E(R). So log structures on X are the log structures of 9.3. The comparison in 8.10(b), with 9.7(a) replaced by the definition 9.6, shows that the opposite of 𝒞_ch(R, M_X) is the strict site (X, M_X)^str of [DLMS, 2.3]. In that definition the maps Spf(A/I) → X must have saturated charts étale locally, which holds because M_X has such charts and σ is strict. By 9.10 crystals on (X, M_X)^str are crystals on 𝒞(R, M_X).
 
-*General case.* This is section 11. There the map R → A/I is replaced by a map Spf(A/I) → X. The results 9.8 to 9.11 hold in this generality, and the comparison with [DLMS, 2.3] is 11.14, with a complete proof also for the affine case.
+*General case.* This is section 11. There the map R → A/I is replaced by a map Spf(A/I) → X. The results 9.8 to 9.11 hold in this generality, and the comparison with [DLMS, 2.3] is 11.14, with a complete proof also for the affine case. 11.14 is proved in Lean.
 
 *Not contained in this section:* the larger site of [DLMS, 2.3] in which the maps to (X, M_X) need not be strict; cohomology (section 10); crystals on the complement of V(p, I) (*analytic* F-crystals). For the last ones 9.1 needs descent of vector bundles on these open subsets. [DLMS] use a theorem of Mathew (*Faithfully flat descent of almost perfect complexes in rigid geometry*, 7.8) for this.
 
@@ -1971,7 +1971,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 
 ## 11. Formal schemes that are not affine, and the strict site of the literature
 
-This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. 11.1 to 11.10 are proved in Lean, and the rest is on paper only; the Lean names and the plan for the rest are in 11.17. The results are:
+This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. 11.1 to 11.14 are proved in Lean, except for a part of 11.11 that is named there; 11.15 is on paper only. The Lean names are in 11.17. The results are:
 
 - the log site 𝒞(X, 𝓛) is defined for X with any log structure 𝓛, and for X = Spf R it is the site of section 9 (11.3). Its maps, pushouts and products are as in the affine case (11.5);
 - crystals and F-crystals satisfy étale descent in X (11.6). So they can be computed on an affine open cover, for every p-adic formal scheme X (11.10). Nothing is assumed about the intersections of the members of the cover;
@@ -2110,7 +2110,7 @@ So the results on cohomology in section 10 hold for 𝒞(X, 𝓛) if X is additi
 
 If the X_i are affine, 𝓕_i is a crystal as in section 9. The X_i ∩ X_j need not be affine. Then (c) can be applied to an affine open cover of X_i ∩ X_j. The intersections of its members are affine, because they lie in the affine formal scheme X_i. So in the end only affine bases occur.
 
-**11.11 (the étale site of X).** This subsection mentions neither prisms nor log structures. For a p-adic formal scheme X let X_n = X ⊗ ℤ/pⁿ be the scheme with the space of X and the structure sheaf 𝒪_X/pⁿ. For X = Spf R it is Spec R/pⁿ. We call X_1 the *special fibre*. We use the following facts.
+**11.11 (the étale site of X; (b) and (c) ✔ for sheaves, (d) ✔).** This subsection mentions neither prisms nor log structures. For a p-adic formal scheme X let X_n = X ⊗ ℤ/pⁿ be the scheme with the space of X and the structure sheaf 𝒪_X/pⁿ. For X = Spf R it is Spec R/pⁿ. We call X_1 the *special fibre*. We use the following facts.
 
 - (F1) X ↦ (X_n)_n is an equivalence from p-adic formal schemes to systems of schemes X_n over ℤ/pⁿ with isomorphisms X_{n+1} ⊗ ℤ/pⁿ ≅ X_n. X is affine if and only if X_1 is.
 - (F2) Fibre products of p-adic formal schemes exist, and (Y ×_X Z)_n = Y_n ×_{X_n} Z_n.
@@ -2137,9 +2137,11 @@ A map Y → X of p-adic formal schemes is *étale* if Y_n → X_n is étale for 
 
 So 11.6 applies to étale covers of X, and (c) of 11.10 holds for them with fibre products in place of intersections.
 
+*In Lean* only E(X) is constructed, and not X_ét. An étale point is an s: Spf S → X such that s_1 is étale and (a) holds for s and for all affine Z. This is the same as étale: by (b) there is an étale Y → X with Y_1 = (Spf S)_1 over X_1, and by (a) for both they are isomorphic over X. By the definition s ↦ s_1 is fully faithful. That every affine étale X_1-scheme is s_1 for some s, which is a part of (b), is not proved in Lean. Instead it is proved that X_1 has a basis of such s_1: locally X is Spf R, where 9.2(b) lifts étale algebras. This suffices for the two statements that are used later. Sheaves on E(X) are the same as sheaves on the small étale site of the scheme X_1, which is (b) and (c) together, and every point Spf T → X factors through étale points, étale locally on T, which gives (d).
+
 *Remark.* The same proofs work for the formal scheme Spf A of a bounded prism, with the ideals J_Aⁿ in place of (pⁿ). So E(A, I) is the site of the affine étale formal schemes over Spf A, and its sheaves are the sheaves on the étale site of Spf A. This was used in 8.10(b).
 
-**11.12 (affine étale covers).** We say that X has *affine diagonal* if Spf T ×_X Spf S is affine for all complete rings T and S with maps to X.
+**11.12 ✔ (affine étale covers).** We say that X has *affine diagonal* if Spf T ×_X Spf S is affine for all complete rings T and S with maps to X.
 
 (a) X has affine diagonal if the scheme X_1 has, so in particular if X_1 is separated.
 
@@ -2151,7 +2153,7 @@ So 11.6 applies to étale covers of X, and (c) of 11.10 holds for them with fibr
 
 ### Log structures on the étale site, and the strict site
 
-**11.13 (theorem).** Let X be a p-adic formal scheme. A log structure on X_ét is a sheaf of monoids M on X_ét with a homomorphism α: M → (𝒪, ·) whose values are log rings. By 11.11(c) it can be given on E(X). For a log structure 𝓛 in the sense of 11.2 and (S, s) in E(X) let
+**11.13 ✔ (theorem).** Let X be a p-adic formal scheme. A log structure on X_ét is a sheaf of monoids M on X_ét with a homomorphism α: M → (𝒪, ·) whose values are log rings. By 11.11(c) it can be given on E(X). For a log structure 𝓛 in the sense of 11.2 and (S, s) in E(X) let
 
   M_𝓛(S, s) = 𝓛_s(S).
 
@@ -2185,7 +2187,7 @@ These isomorphisms are natural in M and in 𝓛, so the functors are inverse equ
 
 *Remark.* So for a p-adic formal scheme X with a log structure M_X on X_ét the site 𝒞(X, M_X) has the following description: an object is a bounded prism (A, I) with a map ρ: Spf(A/I) → X, an integral log structure 𝓜 with δ_log, and an isomorphism ρ^*M_X ≅ 𝓜̄. The family 𝓛 is a way to choose all inverse images ρ^*M_X at once.
 
-**11.14 (theorem: comparison with [DLMS, 2.3]).** Let X be a p-adic formal scheme with bounded p-power torsion, M_X a fine and saturated log structure on X_ét, and 𝓛 the corresponding log structure in the sense of 11.2. Then the opposite of 𝒞_ch(X, 𝓛) is the strict site (X, M_X)^str of [DLMS, 2.3]. So (F-)crystals on (X, M_X)^str are (F-)crystals on 𝒞(X, 𝓛), and 11.6, 11.9 and 11.10(c) apply to them.
+**11.14 ✔ (theorem: comparison with [DLMS, 2.3]).** Let X be a p-adic formal scheme with bounded p-power torsion, M_X a fine and saturated log structure on X_ét, and 𝓛 the corresponding log structure in the sense of 11.2. Then the opposite of 𝒞_ch(X, 𝓛) is the strict site (X, M_X)^str of [DLMS, 2.3]. So (F-)crystals on (X, M_X)^str are (F-)crystals on 𝒞(X, 𝓛), and 11.6, 11.9 and 11.10(c) apply to them.
 
 *Proof.* An object of the strict site is a log prism (A, I, M_{Spf A}) in the sense of [K1, 3.3] such that M_{Spf A} is saturated, with a strict map from (Spf(A/I), M_{Spf(A/I)}) to (X, M_X) that has a saturated chart étale locally. Here M_{Spf(A/I)} is the inverse image of M_{Spf A}. We compare the conditions.
 
@@ -2204,7 +2206,7 @@ These isomorphisms are natural in M and in 𝓛, so the functors are inverse equ
 2. In general 𝒞_ch(X, 𝓛) ≠ 𝒞(X, 𝓛), by test 1 of 9.13.
 3. [DLMS, 3.6] shows for semistable X that the strict site and the larger one, in which the map to (X, M_X) need not be strict, have the same F-crystals. This is not proved here.
 
-**11.15 (semistable formal schemes).** Let k be a perfect field of characteristic p, W = W(k), 𝒪_K = W[u]/E for an Eisenstein polynomial E, and π the image of u. Let X be a semistable p-adic formal scheme over 𝒪_K: étale locally it is étale over Spf R₀ with
+**11.15 (semistable formal schemes; not in Lean).** Let k be a perfect field of characteristic p, W = W(k), 𝒪_K = W[u]/E for an Eisenstein polynomial E, and π the image of u. Let X be a semistable p-adic formal scheme over 𝒪_K: étale locally it is étale over Spf R₀ with
 
   R₀ = 𝒪_K⟨T_1, …, T_m, T_{m+1}^±, …, T_d^±⟩/(T_1⋯T_m − π).
 
@@ -2218,7 +2220,7 @@ If X is quasi-compact but the intersections are not affine, or if X is not quasi
 
 ### Tests and Lean files
 
-**11.16 (tests; 3 and 4 ✔).**
+**11.16 (tests; 2, 3 and 4 ✔).**
 
 1. *The projective line.* Let X be the p-adic completion of ℙ¹ over ℤ_p, with the trivial log structure, covered by X_0 = Spf ℤ_p⟨T⟩ and X_1 = Spf ℤ_p⟨T^{−1}⟩, and let 𝒪(1) be the line bundle on X. For Z in 𝒫(X) let 𝓕(Z) = ρ_Z^*𝒪(1)/p. This is a module over A_Z/J_Z = (A_Z/I_Z)/p and a crystal. In 11.10(c) it is given by free modules of rank 1 over X_0 and X_1 and the isomorphism ε_{01} that is multiplication by T or by T^{−1}, according to the convention.
    *An object that does not lie over an affine open subset.* Let D = 𝔽_p[a, b, c, d]/(a + d − 1, ad − bc). The points of Spec D are the idempotent 2×2-matrices of rank 1, and the image of the matrix gives a surjective map Spec D → ℙ¹. It is a bundle of affine lines, so the map Pic ℙ¹ → Pic D is injective, and the pullback of 𝒪(1) is not trivial. As D is smooth over 𝔽_p, there is a complete ring A without p-torsion with A/p = D and with a lift of the Frobenius. So (A, (p)) with Spec D → X is an object Z of 𝒫(X), with 𝓕(Z) not free. The element ρ_Z ∈ X(D) is not in X_0(D) ∪ X_1(D). So the functor of X is not the union of those of X_0 and X_1, and the covering map T → T′ in 11.1(b) is needed.
@@ -2228,7 +2230,7 @@ If X is quasi-compact but the intersections are not affine, or if X is not quasi
 5. *A log structure without a chart on X.* On X as in test 1 let M_X be the log structure of the divisor T = 0: on X_0 it is associated with ℕ → ℤ_p⟨T⟩, 1 ↦ T, and on X_1 it is trivial. On X_0 ∩ X_1 the element T is a unit, so both are trivial there. X is not affine, and M_X has no chart on X. Indeed let m be a section of M_X over X. On X_0 the sheaf M_X/𝒪^× is the constant sheaf ℕ on the closed subset T = 0, which is connected, so m = T^n·v with n ≥ 0 and v ∈ ℤ_p⟨T⟩^×. On X_1 m is a unit. So α(m) is an element of H⁰(X, 𝒪) = ℤ_p that is a unit, and T^n·v is constant, so n = 0. So M_X(X) = ℤ_p^×, and the log structure of any P → M_X(X) is trivial. But M_X is not. By 11.10(c) the crystals on 𝒞(X, M_X) are crystals on 𝒞(ℤ_p⟨T⟩, ℕ) and on 𝒫(ℤ_p⟨T^{−1}⟩) with an isomorphism over 𝒫(ℤ_p⟨T^±⟩).
 6. *Intersections that are not affine.* Let X be two copies of the p-adic completion of the affine plane over ℤ_p, with coordinates T_1 and T_2, glued along the open subset D(T_1) ∪ D(T_2). Here X is quasi-compact, but the intersection of the two copies is not affine. So 11.9 does not apply to this cover, and 11.10(c) does. The intersection is described by its two affine open subsets and their intersection, which is affine.
 
-In Lean, test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Spf 𝔽_p. In test 4 the affine case is stated for the formal scheme Spf R of Tau Ceti, and for X = ∅ every object has the zero ring. There is one more test: the constant functor with two points is not additive.
+In Lean, test 2 is stated for every R ⟶ R/p with p ≠ 0 in R, and for ℤ_p. Test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Spf 𝔽_p. In test 4 the affine case is stated for the formal scheme Spf R of Tau Ceti, and for X = ∅ every object has the zero ring. There are more tests: the constant functor with two points is not additive; the étale points of Spf R are the maps in E(R); the scheme Spec ℚ is not a p-adic formal scheme; if M_X consists of units, the strict site has the same F-crystals as the category of all log prisms, for every X; ℕ is saturated, and the submonoid of ℕ generated by 2 and 3 is integral but not saturated.
 
 **11.17 (Lean files).** Paths are relative to `LogPrismatic/LogPrismatic/`. The files of the first table are in the state "proved, not offered".
 
@@ -2246,7 +2248,16 @@ In Lean, test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Sp
 | `Prismatic/Log/FunctorCech.lean` | 11.9 | [IV], §8.20 |
 | `FormalScheme/Points.lean` | 11.10(a), (b); no prisms, no log structures | [I], §1.0 |
 | `Prismatic/Log/FormalScheme.lean` | 11.10(c) | [IV], §8.20 |
-| `Examples/FormalScheme.lean` | 11.16 | |
+| `Etale/{AffineCover,AffineFactorization}.lean` | étale maps of affine schemes and finite étale covers, in the language of `EtaleGeometry` | [I], §1.0 |
+| `Etale/{EtalePoints,SpecialFibre,SpecialFibreSite,SpecialFibreSheaf,SurjectiveCover}.lean` | 11.11 for any category with étale sites and any functor with a special fibre; no prisms, no log structures | [I], §1.0 |
+| `FormalScheme/{PAdic,Etale,AffineEtaleCover}.lean` | p-adic formal schemes and their special fibres, 11.11, 11.12 | [I], §1.0 |
+| `Category/CommMonColimit.lean` | filtered colimits of commutative monoids | none (general category theory) |
+| `Etale/{SiteLogCharts,SiteCovers,PointFamily,PointInverseImage,PointExtension,PointEquivalence,PointCover,LogFamilyHom}.lean` | 11.13 for any category with étale sites; no prisms | CrystallineCohomology, CR.5:log-algebra.1 |
+| `FormalScheme/LogStructure.lean` | 11.13; no prisms | CrystallineCohomology, CR.5:log-algebra.1 |
+| `Log/Saturated.lean`, `Etale/Saturated.lean` | saturated monoids and log structures; no prisms | CrystallineCohomology, CR.5:log-algebra.1 |
+| `Prismatic/Etale/PrelogPrismChart.lean` | log structures with δ_log that come from a prelog prism, for 11.14 | [IV], §8.20 |
+| `Prismatic/Log/{LogPrismOverSite,StrictSite,FormalSchemeStrictSite}.lean` | 11.14 | [IV], §8.20 |
+| `Examples/{FormalScheme,StrictSite}.lean` | 11.16 | |
 
 | Statement | Lean |
 |---|---|
@@ -2260,8 +2271,12 @@ In Lean, test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Sp
 | 11.8 | `LogPrismOverFunctor.hasGlobalChart`, `LogPrismOverFunctor.exists_prismCover_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_vectorBundle_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_fCrystal_hasGlobalChart` |
 | 11.9 | `FormalFunctor.IsAffineEtaleCover`, `CompleteRing.IsEtaleCovering.isAffineEtaleCover`; step 1 `LogPrismOverFunctor.exists_isUniversalLift`; (a) `LogPrismOverFunctor.isCechObject_of_isLimit`, `LogPrismOverFunctor.exists_isCechObject`; (b) `existsUnique_of_isLimit_prod`; (c) `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence`, `IsCechObject.fCrystalEquivalence`, with `LogPrismOverFunctor.exists_isCover_isOrientable` |
 | 11.10 | `FormalScheme.points`, `FormalScheme.bijective_ofPoint_spf`; (a) an instance of `FormalFunctor.IsAdditive`, `FormalScheme.isDisjointUnion_of_disjoint`; (b) `FormalScheme.isEtaleLocallySurjective_of_iSup_eq_top`; (c) `LogPrismOverFunctor.isEquivalence_crystalToDatum_openCover`, `LogPrismOverFunctor.isEquivalence_vectorBundleToDatum_openCover`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum_openCover`, and for the intersections `LogPrismOverFunctor.bijective_restrict_inf`, `LogPrismOverFunctor.bijective_restrict_inf₃` |
+| 11.11 | `FormalScheme.IsPAdic`, `FormalScheme.specialFibre`, `FormalScheme.specialFibreι`, `FormalScheme.IsEtalePoint`, `FormalScheme.etalePoints`; (b), (c) `FormalScheme.etaleSheafEquiv`, and for coverings `EtaleGeometry.SpecialFibre.functorPushforward_mem_iff`; that the étale points cover X_1 `FormalScheme.isCovered`; (d) `FormalScheme.isLocallyEtale`, `FormalScheme.isPointCover` |
+| 11.12 | (b) `FormalScheme.isAffineEtaleCover`; (c) `FormalScheme.exists_isAffineEtaleCover` |
+| 11.13 | `FormalScheme.EtaleLog`, `FormalScheme.toEtaleLog`, `FormalScheme.isEquivalence_toEtaleLog`; the log structures t^*M `EtaleGeometry.SiteLog.InverseImages`, `EtaleGeometry.SiteLog.nonempty_inverseImages`; log structures on E(X) as sheaves `EtaleGeometry.EtalePoints.forall_isLogStructure_iff`; the last claims `EtaleGeometry.EtalePoints.isIntegral_toSiteLog_iff`, `FormalScheme.isLocallyCharted_of_cover` |
+| 11.14 | the log prisms over (X, M_X) `LogPrismOverSite`, `LogPrismOverSite.isEquivalence_ofFamily`; the strict site `LogPrismOverSite.strictSite`, `LogPrismOverSite.strictSite_iff`, `FormalScheme.isEquivalence_strictSiteFunctor`; *log prisms and charts on A* `IsFromPrelogPrism`, `isFromPrelogPrism_iff`; *saturation* `EtaleGeometry.PrelogStructure.IsLogStructure.isSaturated_of_reduction`; *charts of the map to X* `FormalScheme.hasLocalCharts`; crystals `LogPrismOverSite.isEquivalence_restrict_strictSite`, `LogPrismOverSite.isEquivalence_restrict_vectorBundle_strictSite`, `FormalScheme.isEquivalence_restrict_fCrystal_strictSite` |
 
-Not formalized: 11.2(b), the remarks, tests 1, 2, 5 and 6 of 11.16, and 11.11 to 11.15, for which the plan is below.
+Not formalized: 11.2(b); (F1), (F2) and the category X_ét in 11.11, and that every étale X_1-scheme lifts to X; the remarks, except the first one after 11.13, which is the definition of `LogPrismOverSite`; 11.15; tests 1, 5 and 6 of 11.16.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -2272,22 +2287,18 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *11.6.* A crystal with descent datum is stated on the category of the pairs of an object Z and a lift of its point to one of the X_i. That this is a family of crystals on the 𝒞(X_i, 𝓛_i), and that the isomorphism and the cocycle condition are families over the X_i ×_X X_j and X_i ×_X X_j ×_X X_k, is proved separately.
 - *11.9(c).* As in 9.11, a crystal is in Lean a module over ∏ A_{S_i} with a descent datum over the rings of S^(1) and S^(2). The description by modules over the single rings is not spelled out.
 - *11.10.* Lean takes all formal schemes of Tau Ceti, and not only the p-adic ones. The functor of points only sees the maps from the Spf T with the p-adic topology. So the statements are true in general, but they describe X itself only if X is p-adic.
-- *Log structures on X.* In Lean 𝓛 is always a log structure on the functor of points. That log structures on the étale site of X are the same is 11.13, on paper only.
+- *Log structures on X.* In 11.1 to 11.10 𝓛 is in Lean always a log structure on the functor of points. By 11.13 these are the log structures on the étale site of X.
+- *11.11.* See the end of 11.11. A p-adic formal scheme is in Lean a formal scheme of Tau Ceti that is covered by open subsets Spf R, and X_1 is its closed subscheme given by the ideal generated by p. The schemes X_n for n > 1 do not occur.
+- *11.12.* "Affine diagonal" is assumed for the scheme X_1, as in (a). In (c) the covering consists of affine objects, and the refinement is a finite subfamily.
+- *11.13.* A log structure on E(X) is in Lean a functor M with a homomorphism α to 𝒪 whose restriction to E(S) is a log structure for every (S, s) in E(X). That this means that M is a sheaf for the coverings of E(X) with values in log rings is the theorem `forall_isLogStructure_iff`.
+- *11.14.* "Fine and saturated" is the hypothesis that X has a covering by étale maps Spf R_k → X such that M_X has a chart by a finitely generated saturated monoid on every Spf R_k. The torsion of X may be unbounded. As everywhere, the category in Lean is the opposite of the site. The conditions on an object are the three of [DLMS, 2.3]: 𝓜 is saturated, it comes with δ_log from a prelog prism, and the map to (X, M_X) has charts by finitely generated saturated monoids étale locally.
 
-*The plan for the rest.*
-
-| File | Content | Uses from Tau Ceti | Roadmap |
-|---|---|---|---|
-| `FormalScheme/{Special, Etale, AffineEtale}.lean` | 11.11, 11.12; no prisms, no log structures | `FormalScheme/{Thickening, Gluing}`, `Sites/Etale/TopologicalInvariance/Thickening` | [I], §1.0 |
-| `FormalScheme/LogStructure.lean` | 11.13; no prisms | | CrystallineCohomology, CR.5:log-algebra.1 |
-| `Prismatic/Log/StrictSite.lean` | 11.14 | | [IV], §8.20 |
-
-11.11 to 11.13 are needed only for étale covers of X that are not open, and for 11.14.
+*Left for later.* 11.15 needs the framed charts in item 2 of 7.9, which are not in Lean yet.
 
 *The category of the T.* In Lean the étale sites of Spf T and of Spf(A/I) are those of the two kinds of objects of `SpfCat` (9.15). So a log structure on X is a family that is indexed by all objects of `SpfCat` with a point of X: complete rings T with t ∈ X(T), and bounded prisms (A, I) with ρ ∈ X(A/I). In 11.4(b) the object Spf T for T = A_Z/I_Z is the complete ring, with the identity as map to the prism. So 11.4(b) connects the new category with `LogPrismOver`, and the theorems for `LogPrismOver` are used without change. The definition of an object uses σ̃ and not σ: a strict homomorphism from the log structure of one point to that of another.
 
-*The strict site.* (X, M_X)^str has no definition in Tau Ceti. In Lean 11.14 is the statement that the log prisms with a chart, as in [K1, 3.3], that are strict over (X, M_X) form the category 𝒞_ch(X, 𝓛). The étale site of Spf A in the remark in 11.11 is E(A, I) by definition.
+*The strict site.* (X, M_X)^str has no definition in Tau Ceti. In Lean it is defined with M_X on E(X), and not with a log structure on the functor of points: an object of `LogPrismOverSite` is a bounded prism (A, I) with ρ ∈ X(A/I), an integral log structure 𝓜 with δ_log on E(A, I), and homomorphisms from the M_X(S, s) to 𝓜̄ that make 𝓜̄ the inverse image of M_X. So no choice of inverse images enters the definition. The étale site of Spf A in the remark in 11.11 is E(A, I) by definition.
 
-*Replacing parts of this section.* 11.11 is planned in Tau Ceti in [I], §1.0, where p-adic formal schemes are the systems in (F1). The rest uses only (F1), (F2), 11.11(a) to (d) and the additive functor of points. So it does not matter which of the two definitions of a p-adic formal scheme is used. 11.1 to 11.9 hold for every functor, for example for those of formal algebraic spaces.
+*Replacing parts of this section.* 11.11 is planned in Tau Ceti in [I], §1.0, where p-adic formal schemes are the systems in (F1). In Lean 11.13 and 11.14 use only the structure `EtaleGeometry.EtalePoints`: a class of étale points of a functor such that every point factors through them étale locally, and the factorizations are unique in the same sense. So it does not matter which of the two definitions of a p-adic formal scheme is used. 11.1 to 11.9 hold for every functor, for example for those of formal algebraic spaces.
 
 *Not contained in this section:* the larger site of [DLMS, 2.3] in which the maps to (X, M_X) need not be strict; crystals on the complement of V(p, I), see 9.14; stacks, for which X(T) is a groupoid.
