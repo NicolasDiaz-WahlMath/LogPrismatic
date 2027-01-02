@@ -27,8 +27,9 @@ Each definition has a test that would fail if the definition were wrong (folder 
 - The étale site of a formal scheme that is not affine, log structures on it, and the comparison with the strict site of Du–Liu–Moon–Shimizu (11.11 to 11.15; also 8.10(b), 9.10(b), 9.14). In Lean a log structure on a formal scheme X is a compatible family of log structures on all Spf T → X.
 - Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
+- The comparison of log prismatic with log crystalline cohomology over a prism with the ideal (p), for framed charts of Cartier type, and with the log de Rham complex of a lift (section 12).
 
-Not contained at all: comparisons with étale, crystalline and de Rham cohomology, and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
+Not contained at all: comparisons with étale cohomology, comparisons with crystalline and de Rham cohomology over prisms whose ideal is not (p), and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.
 
 ## How it was made
 

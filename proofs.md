@@ -4,7 +4,7 @@ This file contains the statements and proofs for the general theory of log prism
 
 The Lean library imports only Mathlib and Tau Ceti.
 
-The theory of the site and its crystals over an affine base has seven stages. Stage 8 is cohomology, and stage 9 is the theory over formal schemes that are not affine. Stage 1 is section 1, stage 2 is section 2, stage 3 is section 5, stage 4 is section 6, stage 5 is section 7, stage 6 is section 8, stage 7 is section 9, stage 8 is section 10 and stage 9 is section 11. The numbers are not in the order of the stages, so that those in the Lean files stay valid.
+The theory of the site and its crystals over an affine base has seven stages. Stage 8 is cohomology, and stage 9 is the theory over formal schemes that are not affine. Stage 1 is section 1, stage 2 is section 2, stage 3 is section 5, stage 4 is section 6, stage 5 is section 7, stage 6 is section 8, stage 7 is section 9, stage 8 is section 10, stage 9 is section 11 and stage 10, the crystalline comparison, is section 12. The numbers are not in the order of the stages, so that those in the Lean files stay valid.
 
 | Stage | Content | Needs |
 |---|---|---|
@@ -17,6 +17,7 @@ The theory of the site and its crystals over an affine base has seven stages. St
 | 7 | the general log site and log F-crystals | 5, 6 |
 | 8 | cohomology on all these sites, by Čech complexes; relative sites | 3, 5, 7 |
 | 9 | the log site over a p-adic formal scheme, its étale site, comparison with the strict site of [DLMS] | 7 |
+| 10 | the crystalline comparison over prisms with the ideal (p), and the log de Rham complex; on paper only | 5, 8 |
 
 References:
 
@@ -2291,3 +2292,368 @@ Differences between Lean and the text. None of them weakens a statement that is 
 *Replacing parts of this section.* 11.11 is planned in Tau Ceti in [I], §1.0, where p-adic formal schemes are the systems in (F1). The rest uses only (F1), (F2), 11.11(a) to (d) and the additive functor of points. So it does not matter which of the two definitions of a p-adic formal scheme is used. 11.1 to 11.9 hold for every functor, for example for those of formal algebraic spaces.
 
 *Not contained in this section:* the larger site of [DLMS, 2.3] in which the maps to (X, M_X) need not be strict; crystals on the complement of V(p, I), see 9.14; stacks, for which X(T) is a groupoid.
+
+## 12. The crystalline comparison
+
+This is stage 10. It is on paper only; the plan for Lean is in 12.16. Over a base prism with the ideal (p), log prismatic cohomology is compared with log crystalline cohomology. The results are:
+
+- for a framed chart (R, P) of Cartier type over a base log prism B with ideal (p), the cohomology of every crystal 𝓜 of 𝒪/p^m-modules on the log prismatic site of the Frobenius twist (R^(1), P) is the log crystalline cohomology of (R, P) with coefficients in a crystal 𝓜^cr (12.9). For 𝓜 = 𝒪/p^m the crystal 𝓜^cr is the structure sheaf;
+- if φ_A is flat, for example for A = W(k) or W(k)⟦u⟧, this says φ_A^*Hⁱ(log prismatic) = Hⁱ(log crystalline), with Frobenius (12.10);
+- the isomorphism does not depend on the framing (12.11);
+- both sides are computed by the log de Rham complex of a lift of R (12.12). So prismatic cohomology vanishes above the relative dimension, and it commutes with base change that need not be flat (12.13).
+
+If all log structures are trivial, these are the results for prismatic and crystalline cohomology. Every smooth algebra over A/p then satisfies the assumptions locally, see test 1 in 12.14.
+
+*The idea.* In a p-torsion-free δ-ring T the elements z with z^p ∈ pT are exactly those with divided powers (12.3). So a divided power thickening T → T/K with a δ-structure becomes a prism over the Frobenius twist: the Frobenius of T/p factors through T/K. This gives a map from the Čech complex on the prismatic side to the one on the crystalline side. In coordinates the two differ by adjoining p-th roots of the coordinates of the framings (12.8). Roots are split off by the grading by exponents modulo p, and this gives an explicit homotopy. No flatness of the relative Frobenius is used, which fails for semistable charts (remark 1 after 12.2). This is where Cartier type enters.
+
+References: [BS, §5], [K1, §6 and Appendix B], [Ka] K. Kato, *Logarithmic structures of Fontaine–Illusie*, [BdJ] B. Bhatt, A. J. de Jong, *Crystalline cohomology and de Rham cohomology*, arXiv:1110.5001, and the Stacks project. 12.15 compares the proof with the literature.
+
+### Setting
+
+**12.1 (the base and the chart).** Let B be a charted log prism over (A/p, P₀) with prism (A, (p)) and ρ = id. So A is a p-complete δ-ring without p-torsion. Let s₀ be a section of rank one of its monoid, and a₀: P₀ → A the homomorphism q ↦ α(s₀(q)). Then δ(a₀(q)) = 0, so φ(a₀(q)) = a₀(q)^p. Examples are P₀ = {1}, and P₀ = ℕ with 1 ↦ 0 ∈ W(k) or 1 ↦ u ∈ W(k)⟦u⟧.
+
+Let f: P₀ → P be a homomorphism that satisfies (P2) of 10.9. Write G = P^gp/f(P₀^gp), with the basis (b_j)_{j ∈ N}, and χ(q) ∈ G for the class of q ∈ P. Let N′ be a further set, the coordinates without log structure. We assume:
+
+- (P3) (i) if q, q′ ∈ P have the same class in G, there are q″ ∈ P and a, a′ ∈ P₀ with q = q″f(a) and q′ = q″f(a′);
+  (ii) if q ∈ P and χ(q) ∈ pG, then q = q₁^p f(q₀) for some q₁ ∈ P and q₀ ∈ P₀.
+
+Let Λ = A ⊗_{ℤ[P₀]} ℤ[P][X_j : j ∈ N′], where P₀ acts on A by a₀, let Λ → Λ′ be étale, and let R̃ be the p-completion of Λ′. Put R = R̃/p = Λ′/p, with the chart θ: P → R and x_j the image of X_j.
+
+*Remarks on (P3).* (i) says that f is integral in the sense of [Ka, 4.1]. (ii) says that the relative Frobenius of f is exact, by the proof of 12.2(b). Together this is Cartier type [Ka, 4.8]. Examples:
+
+1. P₀ = {1}. Then (i) is clear, because P → P^gp = G is injective, and (ii) says: if g ∈ P^gp and g^p ∈ P, then g ∈ P. This holds for every saturated P, in particular for ℕ^N and ℤ^N.
+2. P₀ = ℕ → P = ℕ^d, 1 ↦ e₁ + … + e_m, with 1 ≤ m ≤ d. This is the semistable case. Every class χ contains exactly one element q_χ whose smallest coordinate among the first m is 0, and the class is q_χ + ℕ·f(1). This gives (i). As pq_χ has the same property, q_{pχ} = pq_χ, which gives (ii).
+3. ℕ → ℕ², 1 ↦ e₁ + ke₂ with k ≥ 2 satisfies (P2) and (i), but not (ii): see test 4 in 12.14.
+
+**12.2 (lemma).**
+
+(a) ℤ[P] is flat over ℤ[P₀]. So Λ and Λ′ are flat over A, R̃ has no p-torsion, and R̃/p^m = Λ′/p^m is flat over A/p^m.
+
+(b) Let P^(1) be the pushout of P along the p-th power map P₀ → P₀. Then P^(1) → P, (q₁, q₀) ↦ q₁^p f(q₀), is injective, and its image is {q ∈ P : χ(q) ∈ pG}.
+
+(c) There is exactly one lift of the Frobenius φ on R̃ that extends φ_A, with φ(q) = q^p for q ∈ P and φ(X_j) = X_j^p. So R̃ is a δ-ring over A with δ(q) = 0 and δ(X_j) = 0. Let S be the split object with the ring R̃, given by P → R̃ and δ_log = 0. With the map B → S|₀ given by s₀, it is a relative framed object of 𝒞((R, P)/B).
+
+(d) Let R̃^(1) be the p-completion of R̃ ⊗_{A,φ} A, and F: R̃^(1) → R̃, r ⊗ a ↦ φ(r)a. For m ≥ 1 let Σ_m ⊆ R̃/p^m be the R̃^(1)-submodule generated by the q·X^e with q ∈ P and e ∈ ℕ^(N′), 0 ≤ e_j < p, such that χ(q) ∉ pG or e ≠ 0. Then F is injective modulo p^m, and
+
+  R̃/p^m = F(R̃^(1)/p^m) ⊕ Σ_m.
+
+*Proof.* (a) For a class χ let P_χ ⊆ P be the set of its elements. By (i) the subsets q·f(P₀) of P_χ, for q ∈ P_χ, form a directed system with union P_χ. As P is integral and f is injective on P₀, each ℤ[q·f(P₀)] is a free ℤ[P₀]-module of rank one. So ℤ[P] = ⨁ ℤ[P_χ] is a sum of filtered unions of free modules. The rest follows, since Λ → Λ′ is flat.
+
+(b) The image is contained in this set, and (ii) says that it is all of it. Let q₁^p f(a) = q₂^p f(b) with q₁, q₂ ∈ P and a, b ∈ P₀. Then p(χ(q₁) − χ(q₂)) = 0, so χ(q₁) = χ(q₂), as G has no torsion. By (i) q₁ = q₃f(a₁) and q₂ = q₃f(a₂). In P^(1) we have (q₁, a) = (q₃, a₁^p a) and (q₂, b) = (q₃, a₂^p b). The equation becomes q₃^p f(a₁^p a) = q₃^p f(a₂^p b). As P is integral and f is injective, a₁^p a = a₂^p b, so the two elements are equal.
+
+(c) φ is defined on Λ by the formula, because φ(a₀(q)) = a₀(q)^p. It lifts the Frobenius. As Λ′/p^m is étale over Λ/p^m, it extends uniquely to a lift of the Frobenius on Λ′/p^m for every m, and so to R̃.
+
+Let Y be in 𝒞((R, P)/B), with ring T, and let (s, (t_j)) be a relative framing of Y. As the ideal of Y is (p), T is p-complete without p-torsion. The map A → T, q ↦ α(s(q)), X_j ↦ t_j is a ring map Λ → T, because s∘f is the image of s₀. Modulo p it is the restriction of Λ′ → R → T/p. As Λ′ is étale over Λ, there is exactly one g: R̃ → T that extends it and lifts R → T/p. The maps g∘φ and φ∘g agree on Λ, as s is of rank one and δ(t_j) = 0, and modulo p. So they are equal, and g is a δ-map. By 7.5(c), in the form for relative framings (10.9), S is framed.
+
+(d) We first show this for Λ. Write Λ_m = Λ/p^m, and Λ^(1) = Λ ⊗_{A,φ} A. As φ∘a₀ = a₀∘(p-th power), Λ^(1) = A ⊗_{ℤ[P₀]} ℤ[P^(1)][X_j], with the action of P₀ on A by a₀. So F on Λ^(1) is the A-linear map given by P^(1) → P and X_j ↦ X_j^p. As a ℤ[P₀]-module ℤ[P] is the direct sum of the ℤ[q ∈ P : χ(q) ∈ c] for c ∈ G/pG, and the summand for c = 0 is ℤ[P^(1)] by (b). Also ℤ[X] = ⨁_e ℤ[X^p]·X^e. Tensoring with A/p^m gives the claim for Λ, with a complement Σ that is stable under Λ^(1).
+
+For Λ′ it is enough to show that Λ′^(1)_m ⊗_{Λ^(1)_m} Λ_m → Λ′_m is an isomorphism, because then the decomposition is the base change of that for Λ_m along Λ^(1)_m → Λ′^(1)_m. Both sides are étale over Λ_m, so it is enough to show this for m = 1. The composite Λ₁ → Λ^(1)₁ → Λ₁, r ↦ r ⊗ 1 ↦ r^p, is the Frobenius. So the left side is Λ′₁ ⊗_{Λ₁, Frob} Λ₁, and the map is r ⊗ l ↦ r^p l. It is an isomorphism for étale maps (Stacks, Tag 0EBS). ∎
+
+*Remarks.*
+
+1. *F is not flat in general.* For m = d = 2 in example 2 F is modulo p the map A/p ⊗ ℤ[P^(1)] → A/p ⊗ ℤ[ℕ²]. Here ℤ[P^(1)] = ℤ[y₁, y₂, u]/(y₁y₂ − u^p), with y_i ↦ T_i^p and u ↦ T₁T₂. Over a field this ring is not regular at the origin. The polynomial ring is regular, so it is not flat over it, because regularity descends along faithfully flat maps.
+2. If P₀ = {1} and P = ℕ^N or ℤ^N, or if P = P₀, then F is flat: R̃ is free over R̃^(1) modulo p^m, with a basis of monomials.
+
+### Divided powers
+
+**12.3 (lemma; [BS, 2.35]).** Let T be a p-complete δ-ring without p-torsion, and K_T = {z ∈ T : z^p ∈ pT}. For z ∈ T and n ≥ 0 let γ_n(z) = zⁿ/n! ∈ T[1/p].
+
+(a) K_T is an ideal, it contains p, and it is the set of the z with φ(z) ∈ pT.
+
+(b) γ_n(z) ∈ K_T for all z ∈ K_T and n ≥ 1. So K_T is an ideal with divided powers.
+
+(c) Every ideal K of T with γ_n(K) ⊆ K for all n ≥ 1 is contained in K_T.
+
+(d) Let K ⊆ T be the ideal generated by p and the γ_n(z_i), n ≥ 1, for elements z_i ∈ K_T. Then γ_n(K) ⊆ K for all n ≥ 1.
+
+*Proof.* (a) φ(z) ≡ z^p modulo p, so K_T is the kernel of T → T/p → T/p, the second map being the Frobenius.
+
+(b) *Step 1:* if z ∈ K_T, then y = z^p/p ∈ K_T. We have φ(z) = z^p + pδ(z) = p(y + δ(z)), so φ(y) = φ(z)^p/p = p^{p−1}(y + δ(z))^p ∈ pT. Now use (a).
+*Step 2:* put y₀ = z and y_{k+1} = y_k^p/p. All y_k are in K_T, and y_k = z^{p^k}/p^{(p^k−1)/(p−1)}. Let n = ∑ n_k p^k with 0 ≤ n_k < p. As the valuation of n! is ∑ n_k(p^k − 1)/(p − 1), γ_n(z) is ∏ y_k^{n_k} times a unit of ℤ_(p). For n ≥ 1 this is in K_T.
+
+(c) z^p = p!·γ_p(z).
+
+(d) By γ_n(x + y) = ∑ γ_i(x)γ_{n−i}(y) and γ_n(ax) = aⁿγ_n(x) it is enough to consider generators. We have γ_n(p) = pⁿ/n! ∈ pℤ_(p), and γ_n(γ_e(z)) = (ne)!/(n!(e!)ⁿ)·γ_{ne}(z), where the factor is an integer for e ≥ 1. ∎
+
+The divided powers on an ideal of T are unique, since T has no p-torsion. If K is as in (c) and contains p, they induce divided powers on K/p^m ⊆ T/p^m, because γ_n(p^m t) = p^{mn}tⁿ/n! ∈ p^m T for n ≥ 1.
+
+### Log crystalline cohomology over a chart
+
+**12.4 (the category).** The definitions are those of section 6 without δ. *We use 6.2, 6.3 and 6.4 in the following form.* Let T be a ring, K ⊆ T an ideal in its Jacobson radical, and α: M → T, π: M → P homomorphisms with (T1), (T2) and (T3) for the group 1 + K. The proofs of 6.2, 6.3, 6.4(a) and (b) use only that 1 + K is a group of units. So they hold for such data. There is the pushforward g_*M = (M × (1 + K′))/~ along a ring map g: T → T′ with g(K) ⊆ K′, and it has the universal property of 6.4(a). If T and T′ are δ-rings, g is a δ-map and M has a δ_log, then so has g_*M.
+
+Fix m ≥ 1. A *charted log thickening* of (R, P) over (A/p^m, P₀) is X = (T, K, M, ρ, π, s_X), where
+
+- T is an algebra over A/p^m, and K ⊆ T is an ideal that contains p and has divided powers γ with γ_n(p) = pⁿ/n!;
+- ρ: R → T/K is a map of A-algebras;
+- α: M → T and π: M → P are as above, with (T1) to (T3) for 1 + K and α(x) mod K = ρ(θ(π(x)));
+- s_X: P₀ → M is a homomorphism with π∘s_X = f and α(s_X(q)) = a₀(q).
+
+Maps are pairs (g, h) of a map g of A/p^m-algebras with g(K) ⊆ K′ that commutes with the divided powers, and a homomorphism h, compatible with all data. Let 𝒞rys_m be this category and 𝒪(X) = T. For z ∈ K we have zⁿ = n!γ_n(z), so every element of K is nilpotent, and 1 + K consists of units.
+
+*Topology.* Let 𝒦 be the class of maps X → Y such that T_X → T_Y is faithfully flat and K_Y = K_X T_Y. For a flat map the divided powers extend uniquely to K_X T_Y (Stacks, Tag 07H1). So 𝒦 satisfies (K) of 10.1: the pushout of X → Y and X → X′ has the ring T_Y ⊗_{T_X} T_{X′}, the ideal generated by K_{X′}, and the pushforward of M_{X′}. We write Hⁱ_crys(𝓕) = Hⁱ(𝒞rys_m, 𝓕) for a crystal 𝓕 of 𝒪-modules (5.6). It is a 𝒦-sheaf, and it satisfies (A2) in 10.3, by descent along faithfully flat maps (Stacks, Tag 023M).
+
+**12.5 (Čech complexes).** A *framing* of X is a pair (s, (t_j)_{j ∈ N′}) of a homomorphism s: P → M with π∘s = id and s∘f = s_X, and elements t_j ∈ T that lift ρ(x_j). There is no condition of rank one. Let S_m be the thickening (R̃/p^m, (p)) with the monoid P × (1 + (p)) and its obvious framing σ.
+
+(a) For every X the map Hom(S_m, X) → {framings of X}, g ↦ g(σ), is bijective, and X has a framing.
+
+(b) The coproduct S_m^(n) of n + 1 copies of S_m exists. Through the 0-th map its ring is the divided power polynomial ring
+
+  (R̃/p^m)⟨W_{i,j} (j ∈ N), τ_{i,j} (j ∈ N′) : 1 ≤ i ≤ n⟩,
+
+with the ideal generated by p and all γ_e(W_{i,j}), γ_e(τ_{i,j}), e ≥ 1. The framings σ₀, …, σ_n satisfy s_i = s₀·w_i with w_i(b_j) = 1 + W_{i,j}, and t_{i,j} = t_{0,j} + τ_{i,j}.
+
+(c) Hⁱ_crys(𝓕) is the i-th cohomology of 𝓕(S_m) → 𝓕(S_m^(1)) → 𝓕(S_m^(2)) → …, for every crystal 𝓕. Crystals on 𝒞rys_m are the same as modules over R̃/p^m with a descent datum over the rings of S_m^(•).
+
+*Proof.* (a) A framing gives a ring map Λ → T, which modulo K is the restriction of Λ′ → R → T/K. As Λ′ is étale over Λ and every finitely generated ideal contained in K is nilpotent, there is exactly one extension g: Λ′ → T that lifts Λ′ → T/K. It respects divided powers on (p). With s it gives the map on monoids. For the existence of a framing: P^gp = f(P₀^gp) ⊕ ⨁ ℤb_j. As in 10.9(a), send b_j to any element over it in M^gp, and P₀^gp to M^gp by s_X. This maps P into M.
+
+(b) By (a) a map from S_m^(n) to X has to be a family of n + 1 framings of X. As in 10.9(a) this is one framing with arbitrary elements w_i(b_j) − 1 and t_{i,j} − t_{0,j} of K. The divided power polynomial ring has the corresponding universal property, if the ideal in (b) has divided powers that extend those on (p) and on the variables. This is so because the ring is the reduction of D_n in 12.6 modulo p^m.
+
+(c) This is 10.5 with C = X in (C3), by (a), and with 10.3. The last statement is step 1 in the proof of 5.7(b), which applies to every functor 𝒪, and here 𝒞° is the whole category. ∎
+
+*Remarks.*
+
+1. As S_m maps to every object, (c) holds for every topology for which crystals satisfy (A2), even if only identities are coverings. So Hⁱ_crys(𝓕) does not depend on the choice of 𝒦.
+2. *Comparison with the usual definition.* The log crystalline site of [Ka, §5] uses sheaves of monoids on étale X-schemes. With 𝒪 its cohomology is computed by the same complex, by [K1, 6.7 to 6.9]. For trivial log structures this is the Čech–Alexander complex of crystalline cohomology, as in the proof of [BS, 5.2]. In this section Hⁱ_crys is *defined* by 12.4. The comparison with sheaves of monoids is not proved here; it is the analogue of section 8 and 9.10.
+
+### Thickenings with a δ-structure
+
+**12.6 (the category 𝒯).** An object X = (T, K, M, ρ, π, s_X) of 𝒯 consists of
+
+- a δ-ring T over A that is p-complete without p-torsion, and an ideal K ∋ p with γ_n(K) ⊆ K for all n ≥ 1;
+- a monoid with α: M → T, π: M → P and a δ_log-structure, with (T1) to (T3) for 1 + K, a map of A-algebras ρ: R → T/K with α(x) mod K = ρ(θ(π(x))), and s_X: P₀ → M with π∘s_X = f, α∘s_X = a₀ and δ_log∘s_X = 0.
+
+Maps are as in 12.4, and compatible with δ and δ_log. A *framing* is one as in 12.5 with δ_log∘s = 0 and δ(t_j) = 0. Let D₀ be the object (R̃, (p)) with the monoid P × (1 + (p)), and σ its obvious framing.
+
+(a) D₀ is framed by σ: maps D₀ → X are the same as framings of X.
+
+(b) The coproduct D_n of n + 1 copies of D₀ exists. Through the 0-th map its ring is the p-completion of R̃⟨W_{i,j}, τ_{i,j}⟩, with the ideal K generated by p and all γ_e(W_{i,j}), γ_e(τ_{i,j}), e ≥ 1, and with δ(1 + W_{i,j}) = 0 and δ(t_{0,j} + τ_{i,j}) = 0.
+
+(c) (T, K, M) ↦ (T/p^m, K/p^m, M/(1 + p^m T)) is a functor u_m: 𝒯 → 𝒞rys_m, and u_m(D_n) = S_m^(n).
+
+*Proof.* (a) The proof of 12.2(c) applies, with T/K in place of T/p for the reductions: K/p^m is an ideal whose elements are nilpotent.
+
+(b) *The ring.* Let D = R̃⟨W_{i,j}, τ_{i,j}⟩, which has no p-torsion, and K_D the ideal in (b). As in the proof of 12.3(d) we have γ_n(K_D) ⊆ K_D for n ≥ 1. There is a unique φ on D[1/p] that extends φ on R̃ with φ(1 + W) = (1 + W)^p and φ(t₀ + τ) = (t₀ + τ)^p. Then φ(W) = (1 + W)^p − 1 = pc with c ∈ K_D, because W^p = p!γ_p(W). In the same way φ(τ) = (t₀ + τ)^p − t₀^p = pc′ with c′ ∈ K_D. So φ(γ_e(W)) = (p^e/e!)c^e ∈ pD for e ≥ 1, and γ_e(W)^p = p!γ_p(γ_e(W)) ∈ pD, and the same for τ. Hence φ maps D to D and lifts the Frobenius. So D and its p-completion are δ-rings, with the values of δ in (b). K contains p, so it is determined by K/p ⊆ D/p, and the properties pass to the completion.
+
+*The universal property.* As in 12.5(b) a family of n + 1 framings of X is a framing σ₀ with w_i(b_j) ∈ 1 + K and t_{i,j} ∈ t_{0,j} + K such that δ(w_i(b_j)) = 0, by 7.5(b), and δ(t_{i,j}) = 0. The framing σ₀ gives a map R̃ → T. It extends to exactly one ring map D → T with W_{i,j} ↦ w_i(b_j) − 1 and τ_{i,j} ↦ t_{i,j} − t_{0,j}, because these elements have divided powers in K ⊆ T and T has no p-torsion. It commutes with φ, since it does so on generators of D[1/p].
+
+(c) That this is a functor is clear, by the remark after 12.3; M/(1 + p^m T) is the pushforward of M to T/p^m. The second claim is the description of the rings. The proof of (b) shows that the divided powers needed in 12.5(b) exist. ∎
+
+**12.7 (the Frobenius twist).** Let φ: A → A also denote the map of prisms (A, (p)) → (A, (p)), and B^φ = φ_*B. We regard B^φ as an object over (A/p, P₀) with the chart q ↦ a₀(q)^p and ρ = id. Let R^(1) = R ⊗_{A/p,φ} A/p, with the chart P → R → R^(1), and
+
+  𝒞^(1) = 𝒞((R^(1), P)/B^φ).
+
+This is the situation of 10.10 for B → B^φ. So S^(1), the base change of S, is a relative framed object of 𝒞^(1), and its ring is R̃^(1).
+
+For X = (T, K, M, ρ, π, s_X) in 𝒯 we have φ(K) ⊆ pT by 12.3. So φ: (T, K) → (T, (p)) is a map as in 12.4. Let
+
+  v(X) = (T, (p), φ_*M), with R^(1) → T/p, r ⊗ a ↦ φ(ρ(r))·a, and the map B^φ → v(X)|₀ induced by s_X.
+
+(a) v is a functor 𝒯 → 𝒞^(1). It is the identity on the rings T and on the maps between them.
+
+(b) A framing (s, (t_j)) of X induces the relative framing v(s, (t_j)) = (φ_*s, (φ(t_j))) of v(X), where φ_*s is the composite P → M → φ_*M. We have α(φ_*s(q)) = α(s(q))^p and φ(t_j) = t_j^p. If s′ = s·w with w: G → 1 + K, then φ_*s′ = φ_*s·φ(w), and φ(w(b_j)) = w(b_j)^p if both framings are of rank one.
+
+(c) So the framings v(σ₀), …, v(σ_n) of v(D_n) give maps F_n: S^(1),(n) → v(D_n) from the coproduct of n + 1 copies of S^(1) in 𝒞^(1). They are compatible with all maps of cosimplicial objects. F₀ is the map F of 12.2(d).
+
+*Proof.* (a) The map R^(1) → T/p is well defined and A-linear for the given structure A → T, because φ∘ρ is semilinear. It is compatible with the charts by construction: α of the class of x ∈ M is φ(α(x)), which lifts φ(ρ(θ(π(x)))). The composite P₀ → M → φ_*M is of rank one, and α maps it to φ(a₀(q)) = a₀(q)^p. Functoriality is that of the pushforward, as maps in 𝒯 commute with φ.
+
+(b) The image of δ_log = 0 is 0, and δ(t^p) = 0 if δ(t) = 0. φ(t_j) lifts the image of x_j ⊗ 1. The formula for s·w holds by the definition of φ_*M, and φ(w(b_j)) = w(b_j)^p as δ(w(b_j)) = 0 by 7.5(b).
+
+(c) is clear. On rings F₀ is the map g with g(q) = q^p and g(X_j) = X_j^p that is A-linear and lifts R^(1) → R, so it is F. ∎
+
+So v(X) is the analogue of [K1, §6.2]. The ring of v(X) is that of X, but it is regarded as a prism over R^(1). Without the twist there is no map R → T/p, only R → T/K.
+
+### The comparison theorem
+
+**12.8 (key lemma: adjoining p-th roots).** For b ≥ 0 let E_b = S^(1) ⊔ v(D_b), the coproduct in 𝒞^(1), which exists and is flat over v(D_b) by 7.6(c) and 10.9(a). Let E_{−1} = S^(1). So maps E_b → Y are pairs of a relative framing of Y, which we call the *first framing*, and a map v(D_b) → Y. For b ≥ −1 let
+
+  ι_b: E_b → v(D_{b+1})
+
+be the map that is given by v(σ₀) on S^(1), and on v(D_b) by v of the map D_b → D_{b+1} with σ_i ↦ σ_{i+1}. So ι_{−1} = F.
+
+For 0 ≤ i ≤ b + 1 let ε^i: E_b → E_{b+1} be the identity on S^(1) and v(∂^i) on v(D_b), where ∂^i: D_b → D_{b+1} is the i-th coface, which leaves out σ_i. For b = −1 it is the inclusion S^(1) → E₀.
+
+(a) Let b ≥ 0. In the ring of D_{b+1} let w_j ∈ 1 + K be the elements with s₀ = s₁·w, and y_j = t_{0,j} for j ∈ N′. Through ι_b the ring of D_{b+1} is modulo p^m free over the ring of E_b, with the basis
+
+  w^e y^{e′} = ∏ w_j^{e_j} ∏ y_j^{e′_j}, 0 ≤ e_j, e′_j < p, almost all 0.
+
+(b) Let 𝓜 be a crystal of 𝒪/p^m-modules on 𝒞^(1). There are additive maps r_b: 𝓜(v(D_{b+1})) → 𝓜(E_b) for b ≥ −1 such that
+
+- r_b∘ι_b = id,
+- r_{b+1}∘v(∂^{i+1}) = ε^i∘r_b for 0 ≤ i ≤ b + 1.
+
+*Proof.* (a) By 7.6(c) and 7.5(b) for the framing v(σ₀) of v(D_b), E_b is obtained from the prism of D_b by adjoining v_j ∈ 1 + (p) with δ(v_j) = 0 for j ∈ N, and x′_j ≡ t_{0,j}^p modulo p with δ(x′_j) = 0 for j ∈ N′. The first framing is (φ_*s₀·v, (x′_j)). Under ι_b the element t_{0,j} of D_b is mapped to t_{1,j}, and by 12.7(b) v_j ↦ w_j^p and x′_j ↦ y_j^p.
+
+Let H be the p-completion of E_b[w_j, y_j]/(w_j^p − v_j, y_j^p − x′_j), where E_b stands for its ring. Modulo p^m it is free over E_b with the basis in (a). So it has no p-torsion. There is a lift φ of the Frobenius on H that extends the one on E_b, with w_j ↦ w_j^p and y_j ↦ y_j^p. It is well defined, because φ(v_j) = v_j^p and φ(x′_j) = x′_j^p. So H is a δ-ring, and δ(w_j) = δ(y_j) = 0. The w_j are units. We show that H is the ring of D_{b+1}.
+
+The map ι_b extends to H → D_{b+1}, w_j ↦ w_j, y_j ↦ y_j. In the other direction, by 12.6(b) and symmetry, the ring of D_{b+1} is the p-completion of D_b⟨w_j − 1, y_j − t_{1,j}⟩, over the map D_b → D_{b+1} with σ_i ↦ σ_{i+1}. In H we have (w_j − 1)^p ≡ w_j^p − 1 = v_j − 1 ≡ 0 and (y_j − t_{0,j})^p ≡ x′_j − t_{0,j}^p ≡ 0 modulo p. By 12.3(b) these elements have divided powers in H. So there is a map of D_b-algebras D_{b+1} → H with w_j ↦ w_j and y_j ↦ y_j, and it commutes with φ. The composite D_{b+1} → H → D_{b+1} is the identity on D_b, the w_j and the y_j, so it is the identity. The composite H → D_{b+1} → H is the identity on w_j and y_j, on D_b, and on v_j = w_j^p and x′_j = y_j^p. So it is the identity on E_b, by the universal property 7.1(a), and on H.
+
+(b) As 𝓜 is a crystal, 𝓜(v(D_{b+1})) is the base change of 𝓜(E_b) along ι_b. For b ≥ 0 it is ⨁ w^e y^{e′}·𝓜(E_b) by (a). Let r_b be the projection to the coefficient of 1. For b = −1 let r_{−1} be the projection given by 12.2(d), with the kernel Σ_m ⊗ 𝓜(S^(1)). The first property holds by definition.
+
+*The second property for b ≥ 0.* The maps ε^i and v(∂^{i+1}) commute with ι_b and ι_{b+1}. So v(∂^{i+1}) is semilinear over ε^i, and we have to find the images of the basis elements. As ∂^{i+1} fixes σ₀, it fixes y_j. For i ≥ 1 it also fixes σ₁, so w_j ↦ w_j. For i = 0 it maps σ₁ to σ₂. As s₀ = s₂·(w·w′) with s₁ = s₂·w′, we get w_j ↦ w_jw′_j, and w′_j is a unit that is the image under ι_{b+1} of an element of the ring of D_{b+1}, hence of E_{b+1}. So w^e y^{e′} is mapped to a unit of E_{b+1} times w^e y^{e′}, and the coefficient of 1 is preserved.
+
+*The case b = −1, i = 0.* The module 𝓜(v(D₀)) is generated over R̃^(1) by the q X^{e′} ⊗ x, with q ∈ P, 0 ≤ e′_j < p and x ∈ 𝓜(S^(1)). If χ(q) ∈ pG and e′ = 0, this is ι_{−1} of an element of 𝓜(S^(1)), by 12.2(b), and the claim follows from r₀ι₀ = id and v(∂¹)ι_{−1} = ι₀ε⁰. Otherwise r_{−1} maps it to 0. Its image under v(∂¹) is α(s₀(q))·y^{e′} ⊗ x in the ring of D₁. Let χ(q) = ∑ χ_j b_j and χ_j = e_j + pk_j with 0 ≤ e_j < p. Then
+
+  α(s₀(q)) = α(s₁(q))·∏ w_j^{χ_j} = α(s₁(q))·∏ (w_j^p)^{k_j}·w^e,
+
+and α(s₁(q)) and the w_j^p are images of elements of E₀. So the image lies in w^e y^{e′}·𝓜(E₀), and (e, e′) ≠ 0. Hence r₀ maps it to 0. ∎
+
+**12.9 (theorem: the crystalline comparison).** Let B, f: P₀ → P and R be as in 12.1, with (P2) and (P3), let m ≥ 1, and let 𝓜 be a crystal of 𝒪/p^m-modules on 𝒞^(1) = 𝒞((R^(1), P)/B^φ). The maps F_n of 12.7(c) give a quasi-isomorphism
+
+  F_•: C(S^(1), 𝓜) → C(v(D_•), 𝓜), where C(v(D_•), 𝓜) is 𝓜(v(D₀)) → 𝓜(v(D₁)) → ….
+
+Let 𝓜^cr be the crystal on 𝒞rys_m with 𝓜^cr(S_m^(n)) = 𝓜(v(D_n)). Then
+
+  Hⁱ(𝒞((R^(1), P)/B^φ), 𝓜) ≅ Hⁱ_crys((R, P)/(A/p^m, P₀), 𝓜^cr) for all i ≥ 0.
+
+For 𝓜 = 𝒪/p^m the crystal 𝓜^cr is the structure sheaf 𝒪. For an A/p^m-module L and 𝓜 = L ⊗_A 𝒪 it is L ⊗_A 𝒪.
+
+*Proof.* *The crystal.* The rings of v(D_n) modulo p^m are those of S_m^(n), by 12.6(c), compatibly with all maps. So 𝓜(v(D₀)) is an R̃/p^m-module with a descent datum over the rings of S_m^(•), which is a crystal 𝓜^cr by 12.5(c). Its complex is C(v(D_•), 𝓜). With 10.9(a) for S^(1) and 12.5(c) the second claim follows from the first.
+
+*Step 1: the sequence 0 → 𝓜(E_{−1}) → 𝓜(E₀) → 𝓜(E₁) → … with the differentials d = ∑_{i=0}^{b+1} (−1)^i ε^i on 𝓜(E_b) is exact.* For b ≥ 0 let τ_b: E_b → v(D_b) be the map given by v(σ₀) on S^(1) and the identity on v(D_b), and
+
+  h_b = r_{b−1}∘τ_b: 𝓜(E_b) → 𝓜(E_{b−1}).
+
+We have τ_{b+1}ε⁰ = ι_b for b ≥ −1: on S^(1) both are given by v(σ₀), and on v(D_b) both are v(∂⁰). Similarly τ_{b+1}ε^{i+1} = v(∂^{i+1})τ_b for b ≥ 0 and 0 ≤ i ≤ b, since ∂^{i+1} fixes σ₀. By 12.8(b) this gives
+
+  h_{b+1}ε⁰ = r_bι_b = id, h_{b+1}ε^{i+1} = r_bv(∂^{i+1})τ_b = ε^i r_{b−1}τ_b = ε^i h_b.
+
+So h_{b+1}d = id − d h_b for b ≥ 0, and h₀d = id for b = −1. This is a contraction.
+
+*Step 2: a double complex.* For a, b ≥ 0 let K^{a,b} = 𝓜(S^(1),(a) ⊔ v(D_b)), with the coproduct in 𝒞^(1). Let d′ and d″ be the alternating sums of the cofaces in the directions a and b. The total complex has the differential d′ + (−1)^a d″ on K^{a,b}. Let
+
+  K^{a,−1} = 𝓜(S^(1),(a)), K^{−1,b} = 𝓜(v(D_b)).
+
+*For fixed a the sequence 0 → K^{a,−1} → K^{a,0} → K^{a,1} → … is exact.* For a = 0 this is step 1. In general S^(1),(a) ⊔ v(D_b) is the pushout of S^(1) → E_b along the cover p₀: S^(1) → S^(1),(a). So by 5.3(b) the sequence for a is the base change of that for a = 0 along the flat map of the rings modulo p^m.
+
+*For fixed b the sequence 0 → K^{−1,b} → K^{0,b} → K^{1,b} → … is exact.* It is the sequence (A2) of 10.3 for the map v(D_b) → E_b, which is a cover by 7.6(c): the pushout of a + 1 copies of E_b over v(D_b) is S^(1),(a) ⊔ v(D_b). So 10.4(a) applies.
+
+Hence the inclusions of the edges α: C(S^(1), 𝓜) → Tot K, into the K^{a,0}, and β: C(v(D_•), 𝓜) → Tot K, into the K^{0,b}, are quasi-isomorphisms.
+
+*Step 3: βF_• and α are homotopic.* For a, b ≥ −1, not both −1, let
+
+  e_{a,b}: S^(1),(a+b+1) → S^(1),(a) ⊔ v(D_b)
+
+be the map whose a + b + 2 framings are the a + 1 framings of the first factor, followed by v(σ₀), …, v(σ_b). So e_{a,−1} = id and e_{−1,b} = F_b. For x ∈ 𝓜(S^(1),(n)) let k(x) ∈ ⨁_{a+b=n−1, a,b≥0} K^{a,b} have the components (−1)^a e_{a,b}(x). Let x ∈ 𝓜(S^(1),(n)) and a + b = n with a, b ≥ 0. The cofaces in dx leave out one of the n + 2 framings. Those that leave out one of the first a + 1 give d′, and the others d″ with the sign (−1)^{a+1}:
+
+  e_{a,b}(dx) = d′(e_{a−1,b}(x)) + (−1)^{a+1}d″(e_{a,b−1}(x)).
+
+Here d′ on K^{−1,b} and d″ on K^{a,−1} are the augmentations. The component of k(dx) + d(k(x)) in K^{a,b} is therefore
+
+  (−1)^a d′(e_{a−1,b}(x)) − d″(e_{a,b−1}(x)) + [a ≥ 1](−1)^{a−1}d′(e_{a−1,b}(x)) + [b ≥ 1]d″(e_{a,b−1}(x)).
+
+The terms cancel except for a = 0, where d′(F_b(x)) = βF_•(x) remains, and for b = 0, where −d″(x) = −α(x) remains. So kd + dk = βF_• − α. As α and β are quasi-isomorphisms, so is F_•. ∎
+
+*Remarks.*
+
+1. Only complexes of modules occur in the proof. No sheaf cohomology, derived category or tensor product of complexes is used. 10.5 and 12.5(c) give the interpretation by sites.
+2. (P3)(ii) is used only for b = −1 in 12.8(b), that is for the decomposition 12.2(d). (P3)(i) is used there and for the flatness in 12.2(a).
+3. *Coefficients.* In general 𝓜 ↦ 𝓜^cr is not an equivalence: for R = A/p and P = P₀ it is one, but already for the affine line over k the crystals 𝓜^cr have additional structure, since they are Frobenius pullbacks. We do not study its image.
+4. *Other ideals.* In [BS, 5.2] and [K1, 6.1] R is smooth over A/𝔟 for an ideal 𝔟 ∋ p with divided powers, and not only for 𝔟 = (p). With a lift of (R, P) to a chart over A/p as in 12.1 the proof is the same, as K ⊆ K_T is all that is used. We do not need this case.
+
+**12.10 (corollaries).** Let the assumptions be those of 12.9.
+
+(a) *(Frobenius descent)* Let φ_A be flat. This holds for A = W(k) with k perfect, and for A = W(k)⟦u⟧ with φ(u) = u^p. Then
+
+  Hⁱ(𝒞((R, P)/B), 𝒪/p^m) ⊗_{A,φ} A ≅ Hⁱ_crys((R, P)/(A/p^m, P₀), 𝒪).
+
+Without flatness C(S, 𝒪/p^m) ⊗_{A,φ} A ≅ C(S^(1), 𝒪/p^m) → C(D_•, 𝒪/p^m) is a quasi-isomorphism of complexes.
+
+(b) *(p-adic coefficients)* Let 𝓔 be a crystal in vector bundles on 𝒞^(1). Then F_•: C(S^(1), 𝓔) → C(v(D_•), 𝓔) is a quasi-isomorphism. The right side is the limit of the complexes that compute the Hⁱ_crys((𝓔/p^m)^cr), with surjective transition maps. So Hⁱ(𝒞^(1), 𝓔) is the log crystalline cohomology over A, defined as the cohomology of this limit.
+
+(c) *(Frobenius)* F_• commutes with φ on C(S^(1), 𝒪) and on C(D_•, 𝒪). The second map induces the Frobenius of log crystalline cohomology.
+
+*Proof.* (a) The first formula follows from the second one and 10.10(b), and the second is 10.10(a) with 12.9. For k perfect φ is bijective on W(k), and W(k)⟦u⟧ is free over itself through φ, with the basis 1, u, …, u^{p−1}.
+
+(b) The maps of complexes modulo p^m are quasi-isomorphisms, so their cones K_m are exact. The transition maps K_{m+1} → K_m are surjective, and the cone for 𝓔 is the limit, as the values of 𝓔 are finite projective over p-complete rings. By the argument in the proof of 10.4(b) it is exact.
+
+(c) The F_n are maps of δ-rings. The map φ: D_n → D_n lies over φ_A and over the Frobenius of (R, P), given by r ↦ r^p and q ↦ q^p, and it is compatible with the divided powers. So by functoriality it induces the Frobenius on crystalline cohomology, as in [BS, proof of 5.2]. ∎
+
+**12.11 (the comparison map does not depend on the framing).** With the flat topology on 𝒯, in which X → X′ is a cover if T → T′ is completely faithfully flat, v induces for every crystal 𝓜 on 𝒞^(1) a map v^*: Hⁱ(𝒞^(1), 𝓜) → Hⁱ(𝒯, 𝓜∘v), and the u_m induce a map u^*: Hⁱ_crys(𝓜^cr) → Hⁱ(𝒯, 𝓜∘v). Both are isomorphisms, and (u^*)^{−1}v^* is the isomorphism in 12.9.
+
+The sites 𝒞^(1), 𝒯 and 𝒞rys_m and the functors u_m and v are defined without a framing. So the isomorphism depends only on (R, P) over B, if 𝓜^cr is described by 𝓜^cr∘u_m = 𝓜∘v.
+
+*Proof.* *Pushouts.* For a cover X → X′ and a map X → X″ the pushout in 𝒯 has the completed tensor product T of the rings, the ideal K generated by K′ and K″, and the pushforward of M_{X″}. By 12.3(d) K has divided powers. So the covers satisfy (K) of 10.1. v preserves these pushouts and maps covers to covers.
+
+*Restriction along v.* So X ↦ 𝓖(v(X)) is a sheaf for every sheaf 𝓖 on 𝒞^(1). Let v(X) → Z be a cover in 𝒞^(1), with ring T → T′. Let X′ be the pushforward of X along (T, K) → (T′, KT′). Then KT′ has divided powers by 12.3(d), because it is generated by p and the γ_n(z), z ∈ K, and v(X′) ≅ Z under v(X), because φ_*g_*M = g_*φ_*M. So every cover of v(X) comes from one of X, and 𝓖 ↦ 𝓖∘v is exact on abelian sheaves. This gives the map v^*.
+
+*Covering object.* We show that every X in 𝒯 has a cover X → X′ such that X′ has a framing. By 10.9(a) let s: P → M be a homomorphism with π∘s = id and s∘f = s_X, and let c_j be the elements of 7.5(b): s·w is of rank one if and only if φ(w_j) = (1 + pc_j)w_j^p for w_j = w(b_j). Let a_j ∈ T be lifts of ρ(x_j) for j ∈ N′. Define c′_j by 1 + pc′_j = (1 + pc_j)^p. By 7.1 there is a cover (T, (p)) → (E, (p)) with elements v_j ∈ 1 + pE with δ(v_j) = c′_jv_j^p, that is φ(v_j) = (1 + pc_j)^p v_j^p, and x′_j ≡ a_j^p modulo p with δ(x′_j) = 0. Let T′ be the p-completion of E[w_j, t_j]/(w_j^p − v_j, t_j^p − x′_j) with φ(w_j) = (1 + pc_j)w_j^p and φ(t_j) = t_j^p. This is well defined and lifts the Frobenius, and T′ is free over E modulo p^m. As in 12.8 w_j − 1 and t_j − a_j lie in K_{T′}. Let K′ be the ideal generated by K, γ_n(w_j − 1) and γ_n(t_j − a_j), n ≥ 1. By 12.3(d) it has divided powers. The pushforward X′ of X along (T, K) → (T′, K′) has the framing (s·w, (t_j)).
+
+So D₀ satisfies (C3) of 10.5 by 12.6(a), and its coproducts are the D_n. The sheaf 𝓜∘v satisfies (A2), by 10.4(a) for 𝓜, since v preserves covers and pushouts. So Hⁱ(𝒯, 𝓜∘v) is the cohomology of C(v(D_•), 𝓜).
+
+*The maps.* Let 𝓜 → 𝓘^• be an injective resolution. Evaluation of global sections at S^(1), and at v(D₀), gives a commutative square with the rows Γ(𝒞^(1), 𝓘^•) → Tot 𝓘^•(S^(1),(•)) and Γ(𝒯, 𝓘^•∘v) → Tot 𝓘^•(v(D_•)), and F_• as the right vertical map. Here it is used that F₀ is a map in 𝒞^(1). So v^* corresponds to F_•, and it is an isomorphism by 12.9.
+
+For u^* take on 𝒞rys_m the topology in which only isomorphisms are covers; this does not change Hⁱ_crys(𝓜^cr), by remark 1 after 12.5. Then u_m induces a map to the cohomology of 𝒯 for the same topology, and from there to that for the flat topology. In the same way it corresponds to the identity of C(v(D_•), 𝓜) = C(S_m^(•), 𝓜^cr). ∎
+
+*Remark (gluing).* For a formal scheme over A/p that has charts as in 12.1 locally, the local isomorphisms are therefore compatible with restriction to smaller open or étale subsets, and the map v^* exists without a chart. So the comparison can be glued from affine pieces. This requires 𝒯 and 𝒞rys_m for sheaves of monoids, as in sections 8, 9 and 11, and is not done here.
+
+### The log de Rham complex
+
+**12.12 (theorem).** Let N and N′ be finite, and let the assumptions be those of 12.1. Let ω_{R̃} be the free R̃-module with the basis dlog b_j (j ∈ N), dX_j (j ∈ N′), and d: R̃ → ω_{R̃} the continuous A-linear derivation with
+
+  dq = q·dlog q for q ∈ P, where dlog q = ∑ χ_j dlog b_j if χ(q) = ∑ χ_jb_j.
+
+Let ω^a = Λ^aω_{R̃}, and ω^• the complex with d(dlog b_j) = 0 and d(dX_j) = 0. Then for every A/p^m-module L
+
+  Hⁱ_crys((R, P)/(A/p^m, P₀), L ⊗_A 𝒪) ≅ Hⁱ(L ⊗_A ω^•).
+
+So the cohomology of 𝒞((R^(1), P)/B^φ) with coefficients in L ⊗_A 𝒪 is that of the log de Rham complex of R̃ over A.
+
+*Proof.* On A ⊗_{ℤ[P₀]} ℤ[P][X] the derivation is defined by the grading, as χ = 0 on f(P₀), and it extends uniquely to the étale algebra Λ′ and to its completion. We have d² = 0, since this holds on Λ.
+
+*The complexes ω^•_n.* For n ≥ 0 let ω_n be the free module over the ring of D_n with the basis dlog s_i(b_j), dt_{i,j} for 0 ≤ i ≤ n, and let d: D_n → ω_n be the continuous A-linear derivation that extends d on R̃ = D₀ for σ₀, with
+
+  dw_i(b_j) = w_i(b_j)(dlog s_i(b_j) − dlog s₀(b_j)), dτ_{i,j} = dt_{i,j} − dt_{0,j}, dγ_e(z) = γ_{e−1}(z)dz
+
+for z = W_{i,j}, τ_{i,j}. It is compatible with all maps D_n → D_{n′} of the cosimplicial object, where dlog s_i(b_j) ↦ dlog s_{θ(i)}(b_j) and dt_{i,j} ↦ dt_{θ(i),j}. This has to be checked on R̃, where it holds because derivations on étale algebras are determined by their restrictions to Λ, and on the W and τ, where it is clear, since the rings have no p-torsion. So L ⊗_A Λ^aω_n, a, n ≥ 0, is a double complex 𝒲^{a,n}, with the de Rham differential in a and the alternating sums of the cofaces in n. Its row a = 0 is C(D_•, L ⊗ 𝒪), and its column n = 0 is L ⊗_A ω^•.
+
+*(i) For a ≥ 1 the row a is exact* (Stacks, Tags 07L9 and 07LA; [BdJ, 2.15, 2.17]). For a map α: [n] → {0, 1} of ordered sets let h_α be the D_n-linear endomorphism of ω_n that is the identity on dlog s_i(b_j) and dt_{i,j} if α(i) = 0, and 0 on them if α(i) = 1. For θ: [n′] → [n] we have θ∘h_{α∘θ} = h_α∘θ, where θ also denotes the induced map ω_{n′} → ω_n. So the h_α are a homotopy of cosimplicial groups between the identity (α = 0) and 0 (α = 1). The same holds for L ⊗ Λ^a(h_α), since Λ^a(0) = 0 for a ≥ 1. Homotopic maps of cosimplicial groups induce homotopic maps of the complexes.
+
+*(ii) Every coface map D₀ → D_n induces an isomorphism Hⁱ(L ⊗ ω^•) → Hⁱ(L ⊗ ω^•_n), and all n + 1 of them the same.* As w_i(b_j) is a unit, ω_n has over D_n also the basis dlog s₀(b_j), dt_{0,j}, dW_{i,j}, dτ_{i,j}. So modulo p^m, ω^•_n is the tensor product over A of ω^• with the complexes A⟨z⟩ → A⟨z⟩dz for z = W_{i,j}, τ_{i,j}. In each of them γ_e(z) ↦ γ_{e−1}(z)dz is a bijection of the bases for e ≥ 1, so A → (A⟨z⟩ → A⟨z⟩dz) is a homotopy equivalence over A. Hence the map for σ₀ induces an isomorphism, also after tensoring with L. Its inverse is induced by the codegeneracy D_n → D₀ with all σ_i ↦ σ₀. This is a left inverse of all n + 1 coface maps, so they all induce the same isomorphism.
+
+*Conclusion.* Let Tot be the total complex. The subcomplex of the terms with a ≥ 1 is exact by (i), so Tot → C(D_•, L ⊗ 𝒪) is a quasi-isomorphism. The subcomplex of the terms with n ≥ 1 is exact too: by (ii) the cohomology of the columns n = 1, 2, 3, … is a fixed group in each degree, and the maps between them are alternating sums of n + 2 identities from n to n + 1, so id for n = 1, 0 for n = 2, id for n = 3, and so on. So Tot → L ⊗ ω^• is a quasi-isomorphism. With 12.5(c) this is the first claim, and 12.9 for 𝓜 = L ⊗_A 𝒪 gives the last one. ∎
+
+**12.13 (corollary: dimension and base change).** Let N and N′ be finite and g = |N| + |N′|. Write C^(1)_m = C(S^(1), 𝒪/p^m).
+
+(a) Hⁱ(C^(1)_m ⊗_A L) = 0 for all i > g and all A/p^m-modules L. In particular Hⁱ(𝒞^(1), 𝒪/p^m) = 0 for i > g, and Hⁱ(𝒞^(1), 𝒪) = 0 for i > g.
+
+(b) The complex Z_m: C⁰ → … → C^{g−1} → Ker(C^g → C^{g+1}), for C = C^(1)_m, consists of flat A/p^m-modules, and Z_m ⊗_A L → C^(1)_m ⊗_A L is a quasi-isomorphism for all L. So for every map B^φ → B′ of charted log prisms with section, the complex of the base change of S^(1) to B′ represents the derived base change of C^(1)_m along A/p^m → A′/p^m.
+
+(c) If φ_A is flat, (a) and (b) hold for C(S, 𝒪/p^m) and 𝒞((R, P)/B).
+
+*Proof.* (a) C^(1)_m ⊗_A L is the complex C(S^(1), L ⊗_A 𝒪), as the crystal L ⊗_A 𝒪 has these values. So this is 12.9 with 12.12, since ω^i = 0 for i > g. For 𝒪 we use 12.10(b): C(v(D_•), 𝒪) → lim Tot_m ← ω^•, where Tot_m is the total complex in 12.12 for L = A/p^m. All transition maps are surjective, so these limits of quasi-isomorphisms are quasi-isomorphisms.
+
+(b) Put Zⁱ = Ker(Cⁱ → C^{i+1}). The terms Cⁱ are flat over A/p^m by 10.10(a). By (a) for L = A/p^m the sequences 0 → Zⁱ → Cⁱ → Z^{i+1} → 0 are exact for i ≥ g. Let i > g. The kernel of Cⁱ ⊗ L → C^{i+1} ⊗ L is by (a) the image of C^{i−1} ⊗ L, which is that of Zⁱ ⊗ L, and this is the kernel of Cⁱ ⊗ L → Z^{i+1} ⊗ L. So Z^{i+1} ⊗ L → C^{i+1} ⊗ L is injective, and the sequence for i + 1 gives Tor₁(Z^{i+2}, L) = 0 for all L. So Zⁱ is flat for i ≥ g + 3. The kernel of a surjection of flat modules is flat, so Zⁱ is flat for all i ≥ g, going down. Then the sequences stay exact after ⊗ L, which gives the quasi-isomorphism. The last statement is 10.10(a), since tensor products with bounded complexes of flat modules are derived.
+
+(c) φ: A/p^m → A/p^m is flat and a homeomorphism on spectra, as the Frobenius of A/p is, so it is faithfully flat. Let L be an A/p^m-module and L′ = L ⊗_{A,φ} A. By 10.10(a) C(S, 𝒪/p^m) ⊗_A L, tensored with A along φ, is C^(1)_m ⊗_A L′. So (a) for L′ gives Hⁱ(C(S, 𝒪/p^m) ⊗_A L) = 0 for i > g. The proof of (b) uses only (a) and the flatness of the terms. ∎
+
+This proves, for prisms with the ideal (p), what is said in the remark after 10.10. For other prisms it needs the Hodge–Tate comparison.
+
+### Tests, literature and the plan for Lean
+
+**12.14 (tests).**
+
+1. *Trivial log structures.* Let P₀ = P = {1}, N = ∅. Then A is any p-complete δ-ring without p-torsion, R is any algebra that is étale over a polynomial ring over A/p, and 𝒞((R, P)/B) is 𝒫(R/A). Étale algebras over (A/p)[X_j] lift to Λ, locally on the spectrum. 12.9 is [BS, 5.2] for these R, and 12.12 says that prismatic cohomology of R^(1) is the de Rham cohomology of the lift.
+2. *The base.* For P = P₀, N = N′ = ∅ and Λ′ = A we have R̃ = A, and all S^(1),(n) and D_n have the ring A. Both sides are A/p^m in degree 0.
+3. *The smallest case with a differential.* Let A = W(k), P₀ = {1}, P = ℤ, so R = k[T^{±1}] with the trivial log structure given by a chart of units. In degree 0 modulo p the log de Rham complex has the kernel k[T^{±p}], which is F(R^(1)), and the cokernel of d is k[T^{±p}]dlog T. On the prismatic side the class that corresponds to dlog T is that of z, where v = 1 + pz is the element of S^(1),(1) with p₁(T) = v·p₀(T). It is a cocycle modulo p as in test 4 of 10.11. Its image under F₁ is ((1 + W)^p − 1)/p ∈ D₁, which modulo p is ∑_{0<i<p} (−1)^{i−1}Wⁱ/i + (p − 1)!γ_p(W). This is log(1 + W) = ∑_{i≥1} (−1)^{i−1}(i − 1)!γ_i(W) modulo p, and its differential is dlog(1 + W) = dlog s₁ − dlog s₀, with s_i = s_i(b). So in the double complex of 12.12 it corresponds to dlog T, up to the sign.
+4. *Cartier type is needed.* Let P₀ = ℕ → P = ℕ², 1 ↦ e₁ + pe₂, and let u = a₀(1) be no unit modulo p. Then G ≅ ℤ with χ(e₁) = −p and χ(e₂) = 1, so (P2) and (P3)(i) hold. (P3)(ii) fails for e₁: if e₁ = pq₁ + n(e₁ + pe₂), then the first coordinates give n = 1, and the second ones give a contradiction. Take Λ′ = Λ and N′ = ∅. The element T₁ ∈ R̃/p is in the kernel of D₀/p → D₁/p, because p₁(T₁) = w^{−p}p₀(T₁) and w^p ≡ 1 modulo p. So it is a class in H⁰_crys. It is not in the image of F: the part of R̃/p of degree −p is free over A/p on T₁, and the part of the image of F is generated by F(T₁T₂^{p−1}) = T₁^pT₂^{p(p−1)} = u^{p−1}T₁. So F_• is not surjective on H⁰, and the theorem is false for this chart. This is a semistable equation u = T₁T₂^p with a component of multiplicity p. For 1 ↦ e₁ + ke₂ with any k ≥ 2 (P3)(ii) fails as well, for the element ce₁ + (kc − p)e₂, where c < p is the smallest integer with kc ≥ p.
+5. *The special fibre of a semistable scheme.* Let k be a perfect field, A = W = W(k), P₀ = ℕ with a₀(1) = 0, and P = ℕ^d as in example 2 of 12.1. Then R is étale over k[T₁, …, T_d]/(T₁⋯T_m), and B is the base change of the Breuil–Kisin log prism along u ↦ 0, as in the example in 10.9. 12.10(a) says that φ_W^*Hⁱ(𝒞((R, P)/B), 𝒪/p^m) is the log crystalline cohomology of R over W/p^m with the log structure 1 ↦ 0. This is Hyodo–Kato cohomology. It is computed by the complex ω^• of W[T]/(T₁⋯T_m), with dlog T₁ + … + dlog T_m = 0.
+6. *The twist.* In 12.6 the map R → T/K does not lift to T/p in general. For X = D₁ over the affine line, K contains W or τ, and the two maps p₀, p₁: R → D₁/p are different. Only after Frobenius do they agree, by 12.3.
+
+**12.15 (relation to the literature).** For trivial log structures and R smooth over A/𝔟 the comparison is [BS, 5.2], and for log structures of Cartier type it is [K1, 6.1 and 6.3], where the lift of the chart is a hypothesis as in 12.1. The objects of 𝒯 are the δ_log-PD triples of [K1, 6.4] over a chart, v is the functor of [K1, §6.2], and 12.3 is [BS, 2.35]. The proof of 12.9 is different. In the literature both sides are computed with large free δ-algebras, and the comparison of the two complexes uses that they differ by base change along the relative Frobenius of a cosimplicial ring ([BS, 5.4], [K1, B.3]). [BS, after 5.4] says that it is desirable to have a better proof of that lemma. Here framings with δ = 0 are used from the start. Then the two complexes are two edges of one double complex, and its exactness is the contraction in step 1. The decomposition by exponents modulo p is the one in [K1, Appendix B].
+
+*Not contained in this section:* the comparison of 𝒞rys_m with the log crystalline site of sheaves of monoids (remark 2 after 12.5); gluing (the remark after 12.11); multiplicative structures; the Hodge–Tate comparison and the image of φ; the monodromy operator; prisms with I ≠ (p), for which one first has to pass to a prism with the ideal (p), for example from W(k)⟦u⟧ to the divided power ring of (E).
+
+**12.16 (plan for Lean).** Nothing in this section is formalized. In the version of Tau Ceti that this library uses, and in its main branch on 2027-01-01, there are divided powers, divided power schemes and divided power envelopes for p-adic rings, but no crystalline site, no crystals on it and no prismatic cohomology with a comparison. The comparison is planned there in [I, §§1.13, 1.14] and [IV, §§8.30 to 8.35].
+
+| Part | Content | Uses | Roadmap of Tau Ceti |
+|---|---|---|---|
+| 1 | 12.3; no log structures | δ-rings, `DividedPowers` of Mathlib | [I], §0 |
+| 2 | 12.2(a), (b), (d): Cartier type and the decomposition; no prisms | `RelativeGroupBasis`, étale algebras | CrystallineCohomology, CR.5:log-algebra; [IV], §8.32 |
+| 3 | steps 2 and 3 of 12.9 as a statement on double complexes with two augmentations; no rings | `Sites/CechNerve` | none (homological algebra) |
+| 4 | 12.4, 12.5 | 6.3, 6.4 for an ideal K; 10.5 | CrystallineCohomology, CR.1.1, CR.1.2 |
+| 5 | 12.6, 12.7 | parts 1 and 4, 10.9, 10.10 | [IV], §§8.30, 8.33 |
+| 6 | 12.8, 12.9, 12.10 | parts 1 to 5 | [IV], §8.34; [I], §1.14 |
+| 7 | 12.12, 12.13 | part 4 | CrystallineCohomology, CR.2.2 |
+| 8 | 12.11 | parts 5 and 6 | [IV], §8.33 |
+
+Parts 1, 2 and 3 do not depend on each other or on the rest. The theorem needs parts 1 to 6. What is expected to be replaced by Tau Ceti is part 4, when its crystalline site exists; the rest uses only the statement of 12.5.
