@@ -19,6 +19,8 @@ needed.
 
 * `OModule.bijective_restrict`, `OModule.exists_restrict_iso`: the statement for modules.
 * `Crystal.isEquivalence_restrict_of_isEquivalence`, and the same for `VectorBundle` and `FCrystal`.
+* `Crystal.isEquivalence_restrict_of_property`, and the same for `VectorBundle` and `FCrystal`: restriction to a full subcategory can be studied on an
+  equivalent category.
 
 ## Tau Ceti
 
@@ -126,5 +128,54 @@ instance FCrystal.isEquivalence_restrict_of_isEquivalence {L : 𝒟 ⥤ CommRing
     exact ⟨g, hb.1 (by rw [Functor.map_comp, hg, IsIso.hom_inv_id]; rfl), hb.1 (by rw [Functor.map_comp, hg, IsIso.inv_hom_id]; rfl)⟩
   · obtain ⟨F', -, hF', e⟩ := OModule.exists_restrict_iso G hF.isCrystal
     exact ⟨F', hF' hF, e⟩
+
+/-! ### Full subcategories that correspond under an equivalence -/
+
+section Property
+
+variable {P : ObjectProperty 𝒟} {P' : ObjectProperty 𝒟'} (hP : ∀ X, P' X ↔ P (G.obj X))
+
+/-- The functor between full subcategories that correspond to each other. -/
+def liftProperty : P'.FullSubcategory ⥤ P.FullSubcategory := P.lift (P'.ι ⋙ G) fun X ↦ (hP X.obj).mp X.property
+
+theorem isEquivalence_liftProperty [P.IsClosedUnderIsomorphisms] : (liftProperty G hP).IsEquivalence where
+  faithful := ⟨fun {_ _ _ _} h ↦ ObjectProperty.hom_ext _ (G.map_injective (congrArg (fun k ↦ k.hom) h))⟩
+  full := ⟨fun {_ _} f ↦ by
+    obtain ⟨g, hg⟩ := G.map_surjective f.hom
+    exact ⟨ObjectProperty.homMk g, ObjectProperty.hom_ext _ hg⟩⟩
+  essSurj := ⟨fun X ↦ ⟨⟨G.objPreimage X.obj, (hP _).mpr (P.prop_of_iso (G.objObjPreimageIso X.obj).symm X.property)⟩,
+    ⟨ObjectProperty.isoMk _ (G.objObjPreimageIso X.obj)⟩⟩⟩
+
+variable [P.IsClosedUnderIsomorphisms]
+include hP
+
+/-- If crystals are determined by their restriction to a full subcategory, the same holds for the corresponding full subcategory of an equivalent
+category. -/
+theorem Crystal.isEquivalence_restrict_of_property (h : (Crystal.restrict (𝒪 := G ⋙ 𝒪) P'.ι).IsEquivalence) :
+    (Crystal.restrict (𝒪 := 𝒪) P.ι).IsEquivalence := by
+  have := isEquivalence_liftProperty G hP
+  have h2 : (Crystal.restrict (𝒪 := 𝒪) P.ι ⋙ Crystal.restrict (𝒪 := P.ι ⋙ 𝒪) (liftProperty G hP)).IsEquivalence :=
+    Functor.isEquivalence_trans (Crystal.restrict (𝒪 := 𝒪) G) (Crystal.restrict (𝒪 := G ⋙ 𝒪) P'.ι)
+  exact Functor.isEquivalence_of_comp_right _ (Crystal.restrict (𝒪 := P.ι ⋙ 𝒪) (liftProperty G hP))
+
+/-- The same for vector bundles. -/
+theorem VectorBundle.isEquivalence_restrict_of_property (h : (VectorBundle.restrict (𝒪 := G ⋙ 𝒪) P'.ι).IsEquivalence) :
+    (VectorBundle.restrict (𝒪 := 𝒪) P.ι).IsEquivalence := by
+  have := isEquivalence_liftProperty G hP
+  have h2 : (VectorBundle.restrict (𝒪 := 𝒪) P.ι ⋙ VectorBundle.restrict (𝒪 := P.ι ⋙ 𝒪) (liftProperty G hP)).IsEquivalence :=
+    Functor.isEquivalence_trans (VectorBundle.restrict (𝒪 := 𝒪) G) (VectorBundle.restrict (𝒪 := G ⋙ 𝒪) P'.ι)
+  exact Functor.isEquivalence_of_comp_right _ (VectorBundle.restrict (𝒪 := P.ι ⋙ 𝒪) (liftProperty G hP))
+
+/-- The same for F-crystals. -/
+theorem FCrystal.isEquivalence_restrict_of_property {L : 𝒟 ⥤ CommRingCat.{u}} {φ : 𝒪 ⟶ 𝒪} {α : 𝒪 ⟶ L}
+    (h : (FCrystal.restrict (φ := Functor.whiskerLeft G φ) (α := Functor.whiskerLeft G α) P'.ι).IsEquivalence) :
+    (FCrystal.restrict (φ := φ) (α := α) P.ι).IsEquivalence := by
+  have := isEquivalence_liftProperty G hP
+  have h2 : (FCrystal.restrict (φ := φ) (α := α) P.ι ⋙ FCrystal.restrict (φ := Functor.whiskerLeft P.ι φ) (α := Functor.whiskerLeft P.ι α)
+      (liftProperty G hP)).IsEquivalence :=
+    Functor.isEquivalence_trans (FCrystal.restrict (φ := φ) (α := α) G) (FCrystal.restrict (φ := Functor.whiskerLeft G φ) (α := Functor.whiskerLeft G α) P'.ι)
+  exact Functor.isEquivalence_of_comp_right _ (FCrystal.restrict (φ := Functor.whiskerLeft P.ι φ) (α := Functor.whiskerLeft P.ι α) (liftProperty G hP))
+
+end Property
 
 end TauCeti

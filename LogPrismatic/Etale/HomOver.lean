@@ -379,6 +379,26 @@ theorem IsComp.assoc' {X₃ : 𝒜} {g₃ : X'' ⟶ X₃} {F₃ : Et X₃ ⥤ Co
   rw [h₁ a b sq.w hb, ← h₂ b v hb hv h3, ← H a (b ≫ v) sq.w h3 (by rw [← w, Category.assoc])]
   exact h₀₃.app_congr (Category.assoc _ _ _) w x
 
+/-! ### The laws of a category
+
+They are stated for the values, because the two sides are homomorphisms over different maps. -/
+
+theorem id_comp_app (h : HomOver g F F') {B : Et X} {B' : Et X'} (k : (incl X).obj B ⟶ (incl X').obj B')
+    (w : ofBase B ≫ k = (𝟙 X ≫ g) ≫ ofBase B') (w' : ofBase B ≫ k = g ≫ ofBase B') (x : F.obj B) : ((id F).comp h).app k w x = h.app k w' x :=
+  (comp_app (id F) h (𝟙 _) k (comp_id_eq B) w' (Category.id_comp k) w x).trans (congrArg _ (id_app_id B x))
+
+theorem comp_id_app (h : HomOver g F F') {B : Et X} {B' : Et X'} (k : (incl X).obj B ⟶ (incl X').obj B')
+    (w : ofBase B ≫ k = (g ≫ 𝟙 X') ≫ ofBase B') (w' : ofBase B ≫ k = g ≫ ofBase B') (x : F.obj B) : (h.comp (id F')).app k w x = h.app k w' x :=
+  (comp_app h (id F') k (𝟙 _) w' (comp_id_eq B') (Category.comp_id k) w x).trans (id_app_id B' _)
+
+theorem comp_assoc_app {X₃ : 𝒜} {g₃ : X'' ⟶ X₃} {F₃ : Et X₃ ⥤ CommMonCat.{u}} (h : HomOver g F F') (h' : HomOver g' F' F'') (h₃ : HomOver g₃ F'' F₃)
+    {B : Et X} {B₃ : Et X₃} (k : (incl X).obj B ⟶ (incl X₃).obj B₃) (w : ofBase B ≫ k = ((g ≫ g') ≫ g₃) ≫ ofBase B₃)
+    (w' : ofBase B ≫ k = (g ≫ g' ≫ g₃) ≫ ofBase B₃) (x : F.obj B) : ((h.comp h').comp h₃).app k w x = (h.comp (h'.comp h₃)).app k w' x := by
+  have h1 : IsComp h (h'.comp h₃) (h.comp (h'.comp h₃)) := isComp_comp _ _
+  have h2 : IsComp h (h'.comp h₃) ((h.comp h').comp h₃) := IsComp.assoc rfl rfl (isComp_comp h h') (isComp_comp h' h₃) (isComp_comp _ h₃)
+  obtain ⟨B', a, b, sq, hb, rfl⟩ := exists_factor k w'
+  rw [h1 a b sq.w hb, ← h2 a b sq.w hb]
+
 end Comp
 
 end HomOver

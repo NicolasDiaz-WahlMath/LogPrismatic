@@ -19,13 +19,14 @@ There is no `sorry`, and only the three standard axioms of Lean are used.
 | 9 | the log site of a ring with any log structure; étale descent for crystals; no global chart is needed | `LogPrismOver`, `LogPrismOver.isEquivalence_fCrystalToDatum` |
 | 10 | cohomology of prismatic and log prismatic crystals: no higher cohomology on the objects of the site, and an explicit Čech complex for the whole site; a class over the log point that comes from the log structure | `IsCoverAcyclic.subsingleton_ext`, `IsCechObject.cohomologyEquiv`, `ChartedLogPrism.IsFramed.cohomologyEquiv` |
 | 11.1 to 11.10 | the log site of a formal scheme with a log structure, affine or not; crystals and F-crystals on it are crystals on the members of an open cover with descent data on the intersections | `LogPrismOverFunctor`, `FormalScheme.points`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum_openCover` |
+| 11.11 to 11.14 | the étale site of a p-adic formal scheme, which has the same sheaves as that of its special fibre; log structures on it; the strict site of Du–Liu–Moon–Shimizu, and that it has the same crystals and F-crystals as the log site above | `FormalScheme.etaleSheafEquiv`, `FormalScheme.isEquivalence_toEtaleLog`, `FormalScheme.isEquivalence_strictSiteFunctor`, `FormalScheme.isEquivalence_restrict_fCrystal_strictSite` |
 
 Each definition has a test that would fail if the definition were wrong (folder `LogPrismatic/Examples`).
 
 ## What is only on paper
 
-- The étale site of a formal scheme that is not affine, log structures on it, and the comparison with the strict site of Du–Liu–Moon–Shimizu (11.11 to 11.15; also 8.10(b), 9.10(b), 9.14). In Lean a log structure on a formal scheme X is a compatible family of log structures on all Spf T → X.
-- Framed charts and semistable formal schemes as examples (item 2 of 7.9, and 9.12).
+- That every étale scheme over the special fibre of a p-adic formal scheme X lifts to X (a part of 11.11(b)). In Lean it is proved only for affine X. For general X it is proved that the étale sites have the same sheaves.
+- Framed charts and semistable formal schemes as examples (item 2 of 7.9, 9.12 and 11.15).
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
 - Cohomology of relative log sites over a base prism, and flat base change for it (10.8 to 10.10).
 
