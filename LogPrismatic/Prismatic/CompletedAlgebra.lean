@@ -6,7 +6,7 @@ Authors: Nicolas Diaz-Wahl, Claude
 module
 
 public import LogPrismatic.Prismatic.Bounded
-import LogPrismatic.Flat.Dense
+import LogPrismatic.Flat.DensePermanence
 public import TauCeti.RingTheory.DeltaRing.Completion
 import TauCeti.RingTheory.DeltaRing.DerivedComplete
 import Mathlib.RingTheory.AdicCompletion.Completeness
@@ -51,17 +51,8 @@ private theorem exists_delta_completion {K : Ideal E} (hK : K.FG) (hp : (p : E) 
   have hDE : IsAdicComplete K D := AdicCompletion.isAdicComplete hK
   refine ⟨D, _, dD, q, DeltaRing.isDeltaMap_algebraMap_adicCompletion hp,
     { toIsHausdorff := IsHausdorff.map_algebraMap_iff.mpr hDE.toIsHausdorff
-      toIsPrecomplete := IsPrecomplete.map_algebraMap_iff.mpr hDE.toIsPrecomplete }, fun n ↦ ?_, fun n d ↦ ?_, ?_⟩
-  · refine le_antisymm (fun x hx ↦ ?_) Ideal.le_comap_map
-    have h1 : (K ^ n).map q ≤ RingHom.ker (AdicCompletion.evalₐ K n).toRingHom := Ideal.map_le_iff_le_comap.mpr fun y hy ↦
-      (AdicCompletion.evalₐ_of K n y).trans (Ideal.Quotient.eq_zero_iff_mem.mpr hy)
-    exact Ideal.Quotient.eq_zero_iff_mem.mp ((AdicCompletion.evalₐ_of K n x).symm.trans (h1 hx))
-  · obtain ⟨e, he⟩ := Submodule.Quotient.mk_surjective _ (AdicCompletion.eval K E n d)
-    refine ⟨e, ?_⟩
-    have h1 : d - q e ∈ K ^ n • (⊤ : Submodule E D) := by
-      rw [AdicCompletion.pow_smul_top_eq_ker_eval hK, LinearMap.mem_ker, map_sub, sub_eq_zero, ← he]
-      rfl
-    rwa [Ideal.smul_top_eq_map] at h1
+      toIsPrecomplete := IsPrecomplete.map_algebraMap_iff.mpr hDE.toIsPrecomplete }, fun n ↦
+    le_antisymm ((isAdicDense_adicCompletion hK).comap_map_le n) Ideal.le_comap_map, (isAdicDense_adicCompletion hK).exists_sub_mem, ?_⟩
   intro T _ _ L hL hLd k hk hkK
   have hkK' (n : ℕ) : K ^ n ≤ (L ^ n).comap k := by rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow, hkK]
   let F (n : ℕ) : D →+* T ⧸ L ^ n := (Ideal.quotientMap _ k (hkK' n)).comp (AdicCompletion.evalₐ K n).toRingHom

@@ -20,13 +20,14 @@ There is no `sorry`, and only the three standard axioms of Lean are used.
 | 10 | cohomology of prismatic and log prismatic crystals: no higher cohomology on the objects of the site, and an explicit Čech complex for the whole site; a class over the log point that comes from the log structure; the same over a base log prism, with flat base change | `IsCoverAcyclic.subsingleton_ext`, `IsCechObject.cohomologyEquiv`, `ChartedLogPrism.IsFramed.cohomologyEquiv`, `RelativeLogPrism.IsFramed.exists_isBaseChangeMap_cohomology` |
 | 11.1 to 11.10 | the log site of a formal scheme with a log structure, affine or not; crystals and F-crystals on it are crystals on the members of an open cover with descent data on the intersections | `LogPrismOverFunctor`, `FormalScheme.points`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum_openCover` |
 | 11.11 to 11.14 | the étale site of a p-adic formal scheme, which has the same sheaves as that of its special fibre; log structures on it; the strict site of Du–Liu–Moon–Shimizu, and that it has the same crystals and F-crystals as the log site above | `FormalScheme.etaleSheafEquiv`, `FormalScheme.isEquivalence_toEtaleLog`, `FormalScheme.isEquivalence_strictSiteFunctor`, `FormalScheme.isEquivalence_restrict_fCrystal_strictSite` |
+| 7.9, 9.12 and 11.15 | the semistable case: étale algebras over W(k)[T_1, …, T_d]/E(T_1⋯T_m) have prisms that are framed objects of the log site; F-crystals on the strict site of a semistable formal scheme are modules with Frobenius over these prisms, with descent data | `isFramedChart_semistable`, `FormalScheme.IsSemistable`, `FormalScheme.IsSemistable.exists_fCrystal_strictSite_equivalence` |
 
 Each definition has a test that would fail if the definition were wrong (folder `LogPrismatic/Examples`).
 
 ## What is only on paper
 
 - That every étale scheme over the special fibre of a p-adic formal scheme X lifts to X (a part of 11.11(b)). In Lean it is proved only for affine X. For general X it is proved that the étale sites have the same sheaves.
-- Framed charts and semistable formal schemes as examples (item 2 of 7.9, 9.12 and 11.15).
+- That the log structure 𝒪 ∩ 𝒪[1/p]^× of a semistable formal scheme has the usual charts. In Lean these charts are the definition of a semistable log structure.
 - Some tests and remarks. Each section on Lean files ends with a list of what is not formalized, and of the differences between Lean and the text.
 
 Not contained at all: comparisons with étale, crystalline and de Rham cohomology, and log structures on X that the maps Spf(A/I) → X respect only up to a map that is not strict.

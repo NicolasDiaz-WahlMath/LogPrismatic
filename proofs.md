@@ -1,6 +1,6 @@
 # General log prismatic theory: proofs
 
-This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7, in 10.13 for stage 8 and in 11.17 for the first part of stage 9 (11.1 to 11.10). In section 11 the parts 11.11 to 11.15 are on paper only.
+This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7, in 10.13 for stage 8 and in 11.17 for stage 9.
 
 The Lean library imports only Mathlib and Tau Ceti.
 
@@ -1014,10 +1014,25 @@ Indeed, W → B/𝔟 lifts uniquely to B, because k is perfect (`WittVector.adic
 **7.9 ✔ (examples).** Let k be a perfect ring of characteristic p and W = W(k).
 
 1. *Breuil–Kisin prisms.* Let k be a field, E ∈ W[u] an Eisenstein polynomial of degree e, 𝒪_K = W[u]/E and π the image of u. Let Λ = Λ′ = W[u] with δ(u) = 0, 𝔞 = (p, u^e) and I = (E). Then A = W⟦u⟧, and 𝔞A = (p, E), since E ≡ u^e modulo p. So (W⟦u⟧, (E)) is framed in 𝒞(𝒪_K, ℕ) for the chart 1 ↦ π, with P = ℕ and N′ = ∅. It is also framed in 𝒫(𝒪_K) = 𝒞(𝒪_K, {1}) for x₁ = π, with N′ = {1}. The S^(n) are different: with log structure the units v_i = p_i(u)/p₀(u) are adjoined and v_i − 1 is divided by E, without it p_i(u) − p₀(u) is divided by E.
-2. *Framed charts.* Let k be a field, 1 ≤ m ≤ d, and let P′ be an étale algebra over W[T₁, …, T_m, T_{m+1}^±, …, T_d^±], with u = T₁⋯T_m. This ring is a localization of Λ = W[T₁, …, T_d], so Λ′ = P′ is étale over Λ. Let 𝔖_R be the (p, u)-adic completion of P′, E ∈ W[u] an Eisenstein polynomial of degree e and R = 𝔖_R/E. As P′ is étale, the lift φ of the Frobenius with φ(T_j) = T_j^p extends uniquely to A = 𝔖_R, and (A, (E)) is a transversal prism. We call R a *framed chart* over 𝒪_K = W[u]/E. It is the ring of a small affine open subset of a semistable formal scheme, or of a smooth one for m = 1. As E is u^e times a unit modulo p, the ideal 𝔞 = (p, u^e) has 𝔞A = (p, E), and its powers define the same topology as those of (p, u). So 𝔖_R is framed in 𝒞(R, ℕ^d) for the chart e_j ↦ T_j, with P = ℕ^d and N′ = ∅. It is also framed in 𝒫(R), with P = {1} and x_j = T_j, for smooth and for semistable charts. Item 1 is the case m = d = 1 for an Eisenstein polynomial.
+2. *Framed charts.* Let R be a p-complete ring and x_j ∈ R for j ∈ J. We call (x_j) a *framed chart* of R if there are a bounded prism (A, I) with an isomorphism R ≅ A/I and lifts t_j ∈ A of the x_j with δ(t_j) = 0, such that (A, I) is framed in two ways: in 𝒞(R, ℕ^J) for the chart e_j ↦ x_j, with the lifts t_j, δ_log = 0 and N′ = ∅, and in 𝒫(R), with P = {1}, N′ = J and the t_j.
+   Let k be a perfect field, E ∈ W[u] an Eisenstein polynomial of degree e > 0, s ⊆ J a nonempty finite subset and Λ = W[T_j : j ∈ J] with δ(T_j) = 0. Let R₀ be the p-completion of Λ/E(∏_{j∈s} T_j). With 𝒪_K = W[u]/E and π the image of u this is 𝒪_K⟨T_j : j ∈ J⟩/(∏_{j∈s} T_j − π).
+   *Claim.* (a) The T_j are a framed chart of R₀. (b) If the x_j are a framed chart of R and R → R′ is in E(R), then their images are a framed chart of R′.
+   So every R in E(R₀) has the framed chart (T_j). These are the rings of small affine open subsets, and of étale neighbourhoods, of semistable formal schemes over 𝒪_K, and of smooth ones if s has one element. Coordinates T_j^± are included, because inverting T_j is étale. For J = s with one element R₀ is 𝒪_K, and the prism is that of item 1. The proof is below.
 3. *The q-de Rham prism.* Let k = 𝔽_p, P = ℤ, Λ = Λ′ = ℤ_p[q^±], 𝔞 = (p, (q − 1)^{p−1}) and I = ([p]_q). As [p]_q ≡ (q − 1)^{p−1} modulo p, we have 𝔞A = (p) + I, and the prism (ℤ_p⟦q − 1⟧, ([p]_q)) is framed over R = ℤ_p[ζ_p] for the chart ℤ → R^×, 1 ↦ ζ_p. By 6.7 the category 𝒞(R, ℤ) is 𝒫(ℤ_p[ζ_p]). So crystals on the prismatic site of ℤ_p[ζ_p] are modules over ℤ_p⟦q − 1⟧ with descent data over the rings that are obtained by adjoining units v_i ≡ 1 modulo [p]_q with δ(v_i) = 0.
 4. *The point.* For P = {1}, N′ = ∅ and Λ = A = W, I = (p), the object S = (W, (p)) of 𝒫(k) is framed, and Fr(Y) has one element for all Y. So S is an initial object, and all S^(n) are S. For k = 𝔽_p this is 5.12.
 5. *The log point.* Let P = ℕ and θ: ℕ → k, 1 ↦ 0. By item 4 an object of 𝒞(k, ℕ) has exactly one map from (W, (p)) to its prism. A framing consists of an element s(1) of M over 1 ∈ ℕ with δ_log(s(1)) = 0. Its image t in A satisfies t ∈ I and δ(t) = 0. Let S be the split object given by 7.1 for (W, (p)), one index, a = 0 and F = 0, with α₀(1) = t and δ_log = 0. By 7.1(a) and 7.5(c) it is framed. Here y = t/p, and the ring of S is the p-completed divided power algebra of W in y, with φ(y) = p^{p−1}y^p. This example does not have the form of 7.8. The construction works for every initial object of 𝒫(R) with a principal ideal, every chart ℕ^J → R and every family (x_j).
+
+*Proof of the claim in item 2.* (a) Write u = ∏_{j∈s} T_j ∈ Λ.
+
+*The prism.* Λ is free over W[u], with the monomials that are not divisible by u as a basis: every monomial is u^n times one of them in exactly one way. As δ(u) = 0, the map W[u] → Λ is a δ-map. So Λ₁ = W⟦u⟧ ⊗_{W[u]} Λ is a δ-ring that is flat over W⟦u⟧, and its (p, E)-adic completion A₀ is a bounded prism with the ideal (E) that is flat over (W⟦u⟧, (E)), by the theorem on completions that is used for 5.3, 7.3 and 7.4.
+
+*Density.* Let 𝔞 = (p, E(u)). The maps W[u]/𝔞ⁿ → W⟦u⟧/𝔞ⁿ are bijective by item 1. By base change so are Λ/𝔞ⁿ → Λ₁/𝔞ⁿ, and Λ₁/𝔞ⁿ = A₀/𝔞ⁿA₀. Also 𝔞A₀ = (p, E). So 7.8 with Λ′ = Λ shows that (A₀, (E)) is framed in both ways.
+
+*The quotient.* Dividing by E(u) we see that Λ/(E(u), pⁿ) → A₀/(E, pⁿ) is bijective for all n. As A₀/E is p-complete, it is the p-completion of Λ/E(u), that is, R₀.
+
+(b) Let (A, I) and t_j be as in the definition of a framed chart, and write S for one of the two framed objects. In the category of 9.2 and 9.15 that contains E(R) and E(A, I) the étale map Spf R′ → Spf R extends uniquely to an étale map (A, I) → (A′, IA′): A′ is the étale A-algebra with A′/IA′ ≅ R′. It has the following universal property, because étale maps lift uniquely: for a prism Z over R′ a map (A, I) → Z over R extends uniquely to a map (A′, IA′) → Z over R′. The images t′_j of the t_j have δ(t′_j) = 0. Let S′ be the split object over R′ with the prism (A′, IA′), the lifts t′_j and δ_log = 0. We use 7.5(c). Let Y be an object over R′ with a framing. Its elements s_Y(q) of rank one have images α(s_Y(q)) with δ = 0 in the ring of Y, and they define a split object Y₀ over R with the same prism and δ_log = 0, with a framing. As S is framed, there is exactly one map of prisms (A, I) → Y₀ over R that is compatible with the framings, and by the universal property exactly one map (A′, IA′) → Y over R′ that extends it. So S′ is framed. ∎
+
+The prisms (A, (E)) in item 2 are flat over (W⟦u⟧, (E)), which is transversal. So they are transversal, as in 7.1(c). If P′ is an étale algebra over W[T_1, …, T_m, T_{m+1}^±, …, T_d^±], and u = T_1⋯T_m, then the prism for R = (P′)^∧/E is the (p, u)-adic completion of P′. This is the description in [DLMS, §2].
 
 *Proof of the last claim in item 5.* Let 𝔇 be the p-completion of the ring W[y^m/m! : m ≥ 0] ⊆ W[1/p][y] with φ(y) = p^{p−1}y^p, so φ(py) = (py)^p. For m ≥ 1 both φ(y^m/m!) = p^{(p−1)m}y^{pm}/m! and (y^m/m!)^p are divisible by p in 𝔇, since (pm)!/m! is divisible by p^m and (pm)!/(m!)^p by p. So φ lifts the Frobenius, and 𝔇 is a δ-ring without p-torsion, with δ(py) = 0. By 7.1(a) this gives a map from the ring of S to 𝔇. Modulo p the first ring has the basis of 7.1(b), the monomials in the y_n = δⁿ(y) with exponents < p. By induction on n we have y_n = c_n·y^{pⁿ}/(pⁿ)! in 𝔇 with c_n ∈ ℤ_p^×. Indeed y_{n+1} = (φ(y_n) − y_n^p)/p. Here y_n^p = c_n^p·((p^{n+1})!/((pⁿ)!)^p)·y^{p^{n+1}}/(p^{n+1})!, and the quotient of factorials is p times a unit. By the formula above for m = pⁿ, φ(y_n) is y^{p^{n+1}}/(p^{n+1})! times an element of valuation (p−1)pⁿ + pⁿ = p^{n+1} ≥ 2. The products of the y^{pⁿ}/(pⁿ)! with exponents < p are a basis of 𝔇/p. So the map is bijective modulo p, and both rings are p-complete without p-torsion. ∎
 
@@ -1070,6 +1085,11 @@ In Lean, test 1 says that there are two different maps from S to some object, fo
 | `DeltaRing/EtaleLift.lean` | (L) in 7.8, and maps that commute with δ; no prisms | [I], §1.1 |
 | `Prismatic/Log/{EtaleFrame,StandardFrame}.lean` | 7.8, and its form for the framings by P → A and elements t_j | BreuilKisinModules, Layer 4 |
 | `Prismatic/Log/BreuilKisinFrame.lean` | items 1, 3 and 4 of 7.9 | BreuilKisinModules, Layer 4 |
+| `DeltaRing/MvPolynomial.lean` | polynomial rings as δ-rings with δ(T_j) = 0; no prisms | PerfectoidSpaces, §P4.15.2 |
+| `Flat/{ProductOfVariables,DensePermanence}.lean` | W[T_j] is free over W[∏ T_j]; composition, base change and quotients of the maps in `Flat/Dense.lean`; no prisms | none |
+| `Prismatic/BreuilKisinExtension.lean` | the prism of a δ-ring that is flat over W[u], for item 2 of 7.9 | BreuilKisinModules, Layer 4 |
+| `Prismatic/Etale/QuotientRing.lean` | A′/IA′ ≅ R′ for étale extensions of prisms | [IV], §8.0a |
+| `Prismatic/Log/{EtaleFraming,FramedChart,SemistableChart}.lean` | item 2 of 7.9: part (b), the definition, part (a) | BreuilKisinModules, Layer 4 |
 | `Prismatic/Log/InitialFrame.lean` | item 5 of 7.9, over any initial object | none |
 | `Crystal/Comparison.lean` | restriction of crystals along a functor that keeps self-coproducts; no prisms | [III], §7.5 |
 | `Prismatic/Log/Subcategory.lean` | 7.10 | [III], §7.5 |
@@ -1086,12 +1106,12 @@ In Lean, test 1 says that there are two different maps from S to some object, fo
 | 7.6 | (a) `ChartedLogPrism.exists_universalFraming`; (b) `ChartedLogPrism.exists_isCover_framing`; (c) `IsFramed.exists_isCover_hom`, `IsFramed.exists_coproduct`; (d) `IsFramed.exists_coproduct_of_framing`, `IsFramed.exists_selfCoproduct`; (e) `IsFramed.exists_selfCoproduct`, `Prism.Hom.IsFlat.isTransversal` |
 | 7.7 | `IsFramed.selfCoproducts`; (a) `IsFramed.crystalEquivalence`; (b) `IsFramed.vectorBundleEquivalence`; (c) `IsFramed.fCrystalEquivalence`; (d) `ChartedLogPrism.isEquivalence_restrict_isOrientable`, `ChartedLogPrism.isEquivalence_restrict_vectorBundle_isOrientable`, `ChartedLogPrism.isEquivalence_restrict_fCrystal_isOrientable` |
 | 7.8 | `IsAdicDense`, `EtaleLift.hom_ext`, `EtaleLift.exists_lift`, `EtaleLift.map_delta`, `ChartedLogPrism.isFramed_of_etale`; `Prism.logPrism`, `Prism.framing`, `Prism.isFramed_framing`, `Prism.isFramed_framing_coord`, `Prism.isFramed_framing_trivial` |
-| 7.9 | 1. `Prism.isFramed_breuilKisin_log`, `Prism.isFramed_breuilKisin`; 3. `Prism.isFramed_qDeRham`; 4. `Prism.isFramed_wittVector`; 5. `ChartedLogPrism.exists_isFramed_of_isInitial`, `exists_isFramed_logPoint` |
+| 7.9 | 1. `Prism.isFramed_breuilKisin_log`, `Prism.isFramed_breuilKisin`; 2. `IsFramedChart`, `semistableRing`; (a) `free_prodVariables`, `Prism.exists_breuilKisin_extension`, `isFramedChart_of_isAdicDense`, `isFramedChart_semistableRing`; (b) `PrismsOver.exists_etaleExtension`, `ChartedLogPrism.IsFramed.isFramed_extension`, `IsFramedChart.of_isEtale`; both `isFramedChart_semistable`; 3. `Prism.isFramed_qDeRham`; 4. `Prism.isFramed_wittVector`; 5. `ChartedLogPrism.exists_isFramed_of_isInitial`, `exists_isFramed_logPoint` |
 | 7.10 | (G1) `IsClosedUnderFlat`; (a) `SelfCoproducts.IsPreservedBy`, `IsFramed.existsUnique_of_selfCoproduct`; (b) `IsFramed.isEquivalence_restrict_of_isClosedUnderFlat` and the same for `vectorBundle` and `fCrystal`; the example `ChartedLogPrism.isTransversalOrientable`, `ChartedLogPrism.isClosedUnderFlat_isTransversalOrientable` |
 
 Here `IsFramed` stands for `ChartedLogPrism.IsFramed`.
 
-Not formalized: the explicit description of S^(n) in 7.6(d) and the freeness in 7.6(e) for n ≥ 2; item 2 of 7.9, whose steps are 7.8 and the existence of φ; the identification of the ring in item 5 of 7.9 with the divided power algebra; the parts of the tests named at the end of 7.11; and the remarks.
+Not formalized: the explicit description of S^(n) in 7.6(d) and the freeness in 7.6(e) for n ≥ 2; that the prisms in item 2 of 7.9 are transversal, and their description by an algebra P′; the identification of the ring in item 5 of 7.9 with the divided power algebra; the parts of the tests named at the end of 7.11; and the remarks.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -1641,7 +1661,7 @@ such that ε_{jk}ε_{ij} = ε_{ik} over the ring of S_{ijk}. For F-crystals ther
 2. *Different framings.* The charts P_i and P_j on R_{ij} need not be related. The object S_{ij} is described by 7.1 as an extension of the ring of the base change of S_i to R_{ij}: choose sections of rank one, or adjoin them, for the chart P_j. For the charts in 9.12 these are the coproducts 𝔖_{□,□′} for two framings □ and □′ of [DLMS, §2].
 3. If the prisms of the S_i are transversal, so are those of the S_{i₀…i_n}, by the proof of 7.1(c), because the maps from S_{i₀} are flat.
 
-**9.12 (example: semistable formal schemes).** Let k be a perfect field of characteristic p, W = W(k), and 𝒪_K = W[u]/E for an Eisenstein polynomial E. Let R be a complete 𝒪_K-algebra with a log structure 𝓛. Assume that there are a covering family R → R_i in E(R) and framed charts of the R_i as in item 2 of 7.9, with coordinates T_{i,1}, …, T_{i,d_i}, such that e_j ↦ T_{i,j} is a chart ℕ^{d_i} → 𝓛(R_i). By 7.9 the prism S_i = (𝔖_{R_i}, (E)), with the lifts T_{i,j} of the coordinates and δ_log = 0, is framed. So F-crystals on 𝒞(R, 𝓛) are finite projective modules N_i over 𝔖_{R_i} with isomorphisms Φ_i: φ^*N_i[1/E] ≅ N_i[1/E] and compatible descent data ε_{ij} over the rings of the S_{ij}. No Frobenius lift, no coordinates and no chart on all of R are needed.
+**9.12 ✔ (example: semistable formal schemes).** Let k be a perfect field of characteristic p, W = W(k), and 𝒪_K = W[u]/E for an Eisenstein polynomial E. Let R be a complete ring with a log structure 𝓛. Assume that there is a covering family R → R_i in E(R) such that every (R_i, 𝓛) has a *semistable chart*: R_i is étale over one of the rings R₀ in item 2 of 7.9, with coordinates T_{i,j} for j in a finite set J_i, and e_j ↦ T_{i,j} is a chart ℕ^{J_i} → 𝓛(R_i). By 7.9 the (T_{i,j})_j are a framed chart of R_i. Let S_i = (𝔖_{R_i}, (E)) be its prism, with the lifts of the coordinates and δ_log = 0. It is framed, and 𝔖_{R_i}/E ≅ R_i. So by 9.11 F-crystals on 𝒞(R, 𝓛) are finite projective modules N_i over 𝔖_{R_i} with isomorphisms Φ_i: φ^*N_i[1/E] ≅ N_i[1/E] and compatible descent data ε_{ij} over the rings of the S_{ij}. No Frobenius lift, no coordinates and no chart on all of R are needed.
 
 ### Comparison with the literature, tests, Lean files
 
@@ -1684,6 +1704,7 @@ In Lean, the log structure of test 1 is the one associated with the free monoids
 | `Prismatic/Log/{EtaleDescent,GlobalChart}.lean` | 9.9, 9.10 | [III], §7.2; [IV], §8.20 |
 | `Prismatic/CechObject.lean` | Čech objects, step 4 of 9.11 | [III], §7.2 |
 | `Prismatic/Log/{EtaleBaseChange,CechObjectCover}.lean`, `Prismatic/Etale/CechObjectProduct.lean` | 9.11; the second file has the part that is the same in 11.9 | [IV], §8.20 |
+| `Prismatic/Log/FramedChartCrystal.lean` | 9.12, also for the functors in 11.9 | [IV], §8.20 |
 | `Examples/{Monodromy,LogSite}.lean` | 9.13 | |
 
 | Statement | Lean |
@@ -1699,9 +1720,10 @@ In Lean, the log structure of test 1 is the one associated with the free monoids
 | 9.9 | `LogPrismOver.isEquivalence_crystalToDatum`, `LogPrismOver.isEquivalence_vectorBundleToDatum`, `LogPrismOver.isEquivalence_fCrystalToDatum`; the categories over R″ and R‴ `LogPrismOver.isEquivalence_toPairs`, `LogPrismOver.isEquivalence_toTriples` |
 | 9.10(a) | `LogPrismOver.hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_vectorBundle_hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_fCrystal_hasGlobalChart` |
 | 9.11 | `IsCechObject`; step 1 `LogPrismOver.exists_etaleBaseChange`; step 2 `LogPrismOver.exists_isUniversalLift`, `IsCechObject.exists_coproduct_of_isUniversalLift`; step 3 `LogPrismOver.isCechObject_of_isLimit`; step 4 `IsCechObject.exists_selfCoproduct`, `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence`, `IsCechObject.fCrystalEquivalence`; for framed objects over charts `LogPrismOver.exists_isCechObject_of_isFramed` |
+| 9.12 | `HasFramedChart`, `HasSemistableChart`, `HasSemistableChart.hasFramedChart`; one piece `HasFramedChart.exists_isCechObject`; a cover `LogPrismOver.exists_isCechObject_of_hasFramedChart` |
 | 9.13 | test 1 `EtaleGeometry.exists_isLocallyCharted_not_hasIntegralChart`, `SpfCat.exists_isLocallyCharted_not_hasIntegralChart_zmod`; test 5 `IsTrivial.of_isInverseImage`, `IsTrivial.exists_isOver` |
 
-Not formalized: 9.10(b), 9.12, 9.14, the remarks, and the parts of the tests named at the end of 9.13.
+Not formalized: 9.10(b), 9.14, the remarks, and the parts of the tests named at the end of 9.13.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -1971,7 +1993,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 
 ## 11. Formal schemes that are not affine, and the strict site of the literature
 
-This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. 11.1 to 11.14 are proved in Lean, except for a part of 11.11 that is named there; 11.15 is on paper only. The Lean names are in 11.17. The results are:
+This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. 11.1 to 11.15 are proved in Lean, except for a part of 11.11 that is named there. The Lean names are in 11.17. The results are:
 
 - the log site 𝒞(X, 𝓛) is defined for X with any log structure 𝓛, and for X = Spf R it is the site of section 9 (11.3). Its maps, pushouts and products are as in the affine case (11.5);
 - crystals and F-crystals satisfy étale descent in X (11.6). So they can be computed on an affine open cover, for every p-adic formal scheme X (11.10). Nothing is assumed about the intersections of the members of the cover;
@@ -2206,15 +2228,17 @@ These isomorphisms are natural in M and in 𝓛, so the functors are inverse equ
 2. In general 𝒞_ch(X, 𝓛) ≠ 𝒞(X, 𝓛), by test 1 of 9.13.
 3. [DLMS, 3.6] shows for semistable X that the strict site and the larger one, in which the map to (X, M_X) need not be strict, have the same F-crystals. This is not proved here.
 
-**11.15 (semistable formal schemes; not in Lean).** Let k be a perfect field of characteristic p, W = W(k), 𝒪_K = W[u]/E for an Eisenstein polynomial E, and π the image of u. Let X be a semistable p-adic formal scheme over 𝒪_K: étale locally it is étale over Spf R₀ with
+**11.15 ✔ (semistable formal schemes).** Let k be a perfect field of characteristic p, W = W(k), 𝒪_K = W[u]/E for an Eisenstein polynomial E, and π the image of u. Let X be a semistable p-adic formal scheme over 𝒪_K: étale locally it is étale over Spf R₀ with
 
   R₀ = 𝒪_K⟨T_1, …, T_m, T_{m+1}^±, …, T_d^±⟩/(T_1⋯T_m − π).
 
-Let M_X be the log structure 𝒪 ∩ 𝒪[1/p]^× on X_ét. We use that, for every étale map Spf R → Spf R₀, e_j ↦ T_j is a chart ℕ^d → M_X(Spf R) on Spf R, see [ČK, 1.6] and [DLMS, §2.2]. For j > m the element T_j is a unit, so e_j has no influence on the log structure. We assume that X is quasi-compact and has affine diagonal.
+Let M_X be the log structure 𝒪 ∩ 𝒪[1/p]^× on X_ét. We use that, for every étale map Spf R → Spf R₀, e_j ↦ T_j is a chart ℕ^d → M_X(Spf R) on Spf R, see [ČK, 1.6] and [DLMS, §2.2]. For j > m the element T_j is a unit, so e_j has no influence on the log structure. That e_j ↦ T_j is a chart is the only property of M_X that is used. We assume that X is quasi-compact and has affine diagonal.
 
-*Claim.* X has an affine étale cover Spf R_i → X, i = 1, …, r, such that every R_i is a framed chart in the sense of item 2 of 7.9, with coordinates T_{i,1}, …, T_{i,d_i}. Let S_i = (𝔖_{R_i}, (E)) be the prism of 7.9 with these coordinates and δ_log = 0. Then F-crystals on 𝒞(X, M_X), and so on (X, M_X)^str, are finite projective 𝔖_{R_i}-modules N_i with isomorphisms Φ_i: φ^*N_i[1/E] ≅ N_i[1/E] and compatible isomorphisms ε_{ij} over the rings of the S_{ij} that satisfy the cocycle condition over the rings of the S_{ijk}.
+*Claim.* X has an affine étale cover Spf R_i → X, i = 1, …, r, such that every R_i has a framed chart in the sense of item 2 of 7.9, with coordinates T_{i,1}, …, T_{i,d_i}. Let S_i = (𝔖_{R_i}, (E)) be the prism of 7.9 with these coordinates and δ_log = 0. Then F-crystals on 𝒞(X, M_X), and so on (X, M_X)^str, are finite projective 𝔖_{R_i}-modules N_i with isomorphisms Φ_i: φ^*N_i[1/E] ≅ N_i[1/E] and compatible isomorphisms ε_{ij} over the rings of the S_{ij} that satisfy the cocycle condition over the rings of the S_{ijk}.
 
-*Proof.* By 11.12(c) there is an affine étale cover by Spf R_i such that every R_i is in E(R₀) for one of the rings R₀. We show that such a ring R = R_i is a framed chart. Let Λ₁ = W[T_1, …, T_m, T_{m+1}^±, …, T_d^±] and u = T_1⋯T_m. Then R₀/(p, π) = Λ₁/(p, u), and R/(p, π) is étale over it. By [Stacks, Tag 04D1] there is an étale Λ₁-algebra P′ with P′/(p, u) ≅ R/(p, π). Let 𝔖_R be its (p, u)-adic completion. Then 𝔖_R/E is complete and étale over 𝔖_{R₀}/E = R₀, with the same reduction modulo (p, π) as R. As (p, π)/(p) is nilpotent in R₀/p, both are the same object of E(R₀), by 9.2(a). So R = 𝔖_R/E. Now S_i is framed for the chart ℕ^{d_i} by item 2 of 7.9, and 11.9 and 11.14 apply. ∎
+*Proof.* By 11.12(c) there is an affine étale cover by Spf R_i such that every R_i is in E(R₀) for one of the rings R₀. This R₀ is étale over the ring of the same kind without the T_j^{−1} for j > m. So the coordinates are a framed chart of R_i by item 2 of 7.9, and S_i is framed for the chart ℕ^{d_i}. By 11.13 the log structure on Spf R_i is the inverse image of M_X, so it has this chart. Now 11.9 and 11.14 apply. ∎
+
+*Remark.* In Lean (X, M_X) is called semistable for E if X is covered by étale maps Spf R_i → X such that M_X has a semistable chart on Spf R_i as in 9.12. That M_X = 𝒪 ∩ 𝒪[1/p]^× has such charts is the result of [ČK, 1.6] and is not proved in Lean. The definition in Lean is a little more general, because T_j need not be a unit for j > m. Then the log structure also contains the divisors T_j = 0 for these j.
 
 If X is quasi-compact but the intersections are not affine, or if X is not quasi-compact, 11.10(c) still describes the F-crystals on 𝒞(X, M_X) by those on affine pieces.
 
@@ -2230,7 +2254,7 @@ If X is quasi-compact but the intersections are not affine, or if X is not quasi
 5. *A log structure without a chart on X.* On X as in test 1 let M_X be the log structure of the divisor T = 0: on X_0 it is associated with ℕ → ℤ_p⟨T⟩, 1 ↦ T, and on X_1 it is trivial. On X_0 ∩ X_1 the element T is a unit, so both are trivial there. X is not affine, and M_X has no chart on X. Indeed let m be a section of M_X over X. On X_0 the sheaf M_X/𝒪^× is the constant sheaf ℕ on the closed subset T = 0, which is connected, so m = T^n·v with n ≥ 0 and v ∈ ℤ_p⟨T⟩^×. On X_1 m is a unit. So α(m) is an element of H⁰(X, 𝒪) = ℤ_p that is a unit, and T^n·v is constant, so n = 0. So M_X(X) = ℤ_p^×, and the log structure of any P → M_X(X) is trivial. But M_X is not. By 11.10(c) the crystals on 𝒞(X, M_X) are crystals on 𝒞(ℤ_p⟨T⟩, ℕ) and on 𝒫(ℤ_p⟨T^{−1}⟩) with an isomorphism over 𝒫(ℤ_p⟨T^±⟩).
 6. *Intersections that are not affine.* Let X be two copies of the p-adic completion of the affine plane over ℤ_p, with coordinates T_1 and T_2, glued along the open subset D(T_1) ∪ D(T_2). Here X is quasi-compact, but the intersection of the two copies is not affine. So 11.9 does not apply to this cover, and 11.10(c) does. The intersection is described by its two affine open subsets and their intersection, which is affine.
 
-In Lean, test 2 is stated for every R ⟶ R/p with p ≠ 0 in R, and for ℤ_p. Test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Spf 𝔽_p. In test 4 the affine case is stated for the formal scheme Spf R of Tau Ceti, and for X = ∅ every object has the zero ring. There are more tests: the constant functor with two points is not additive; the étale points of Spf R are the maps in E(R); the scheme Spec ℚ is not a p-adic formal scheme; if M_X consists of units, the strict site has the same F-crystals as the category of all log prisms, for every X; ℕ is saturated, and the submonoid of ℕ generated by 2 and 3 is integral but not saturated.
+In Lean, test 2 is stated for every R ⟶ R/p with p ≠ 0 in R, and for ℤ_p. Test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Spf 𝔽_p. In test 4 the affine case is stated for the formal scheme Spf R of Tau Ceti, and for X = ∅ every object has the zero ring. There are more tests: the constant functor with two points is not additive; the étale points of Spf R are the maps in E(R); the scheme Spec ℚ is not a p-adic formal scheme; if M_X consists of units, the strict site has the same F-crystals as the category of all log prisms, for every X; ℕ is saturated, and the submonoid of ℕ generated by 2 and 3 is integral but not saturated; in the ring R₀ of item 2 of 7.9 the product of the T_j for j ∈ s is a root of E, so it is p for E = u − p; R₀ is not zero; and Spf R is semistable for every R in E(R₀), with the log structure of the coordinates.
 
 **11.17 (Lean files).** Paths are relative to `LogPrismatic/LogPrismatic/`. The files of the first table are in the state "proved, not offered".
 
@@ -2257,7 +2281,8 @@ In Lean, test 2 is stated for every R ⟶ R/p with p ≠ 0 in R, and for ℤ_p. 
 | `Log/Saturated.lean`, `Etale/Saturated.lean` | saturated monoids and log structures; no prisms | CrystallineCohomology, CR.5:log-algebra.1 |
 | `Prismatic/Etale/PrelogPrismChart.lean` | log structures with δ_log that come from a prelog prism, for 11.14 | [IV], §8.20 |
 | `Prismatic/Log/{LogPrismOverSite,StrictSite,FormalSchemeStrictSite}.lean` | 11.14 | [IV], §8.20 |
-| `Examples/{FormalScheme,StrictSite}.lean` | 11.16 | |
+| `Prismatic/Log/SemistableFormalScheme.lean` | 11.15 | [IV], §8.20 |
+| `Examples/{FormalScheme,StrictSite,SemistableChart}.lean` | 11.16; the third file is for item 2 of 7.9, 9.12 and 11.15 | |
 
 | Statement | Lean |
 |---|---|
@@ -2275,8 +2300,9 @@ In Lean, test 2 is stated for every R ⟶ R/p with p ≠ 0 in R, and for ℤ_p. 
 | 11.12 | (b) `FormalScheme.isAffineEtaleCover`; (c) `FormalScheme.exists_isAffineEtaleCover` |
 | 11.13 | `FormalScheme.EtaleLog`, `FormalScheme.toEtaleLog`, `FormalScheme.isEquivalence_toEtaleLog`; the log structures t^*M `EtaleGeometry.SiteLog.InverseImages`, `EtaleGeometry.SiteLog.nonempty_inverseImages`; log structures on E(X) as sheaves `EtaleGeometry.EtalePoints.forall_isLogStructure_iff`; the last claims `EtaleGeometry.EtalePoints.isIntegral_toSiteLog_iff`, `FormalScheme.isLocallyCharted_of_cover` |
 | 11.14 | the log prisms over (X, M_X) `LogPrismOverSite`, `LogPrismOverSite.isEquivalence_ofFamily`; the strict site `LogPrismOverSite.strictSite`, `LogPrismOverSite.strictSite_iff`, `FormalScheme.isEquivalence_strictSiteFunctor`; *log prisms and charts on A* `IsFromPrelogPrism`, `isFromPrelogPrism_iff`; *saturation* `EtaleGeometry.PrelogStructure.IsLogStructure.isSaturated_of_reduction`; *charts of the map to X* `FormalScheme.hasLocalCharts`; crystals `LogPrismOverSite.isEquivalence_restrict_strictSite`, `LogPrismOverSite.isEquivalence_restrict_vectorBundle_strictSite`, `FormalScheme.isEquivalence_restrict_fCrystal_strictSite` |
+| 11.15 | `FormalScheme.IsSemistable`; the Čech object `LogPrismOverFunctor.exists_isCechObject_of_hasFramedChart`, `FormalScheme.exists_isCechObject_of_hasFramedChart`; F-crystals `FormalScheme.fCrystalStrictSiteEquivalence`, `FormalScheme.IsSemistable.exists_fCrystal_strictSite_equivalence` |
 
-Not formalized: 11.2(b); (F1), (F2) and the category X_ét in 11.11, and that every étale X_1-scheme lifts to X; the remarks, except the first one after 11.13, which is the definition of `LogPrismOverSite`; 11.15; tests 1, 5 and 6 of 11.16.
+Not formalized: 11.2(b); (F1), (F2) and the category X_ét in 11.11, and that every étale X_1-scheme lifts to X; the remarks, except the first one after 11.13, which is the definition of `LogPrismOverSite`; that the log structure 𝒪 ∩ 𝒪[1/p]^× in 11.15 has the charts named there; tests 1, 5 and 6 of 11.16.
 
 Differences between Lean and the text. None of them weakens a statement that is marked ✔.
 
@@ -2292,8 +2318,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *11.12.* "Affine diagonal" is assumed for the scheme X_1, as in (a). In (c) the covering consists of affine objects, and the refinement is a finite subfamily.
 - *11.13.* A log structure on E(X) is in Lean a functor M with a homomorphism α to 𝒪 whose restriction to E(S) is a log structure for every (S, s) in E(X). That this means that M is a sheaf for the coverings of E(X) with values in log rings is the theorem `forall_isLogStructure_iff`.
 - *11.14.* "Fine and saturated" is the hypothesis that X has a covering by étale maps Spf R_k → X such that M_X has a chart by a finitely generated saturated monoid on every Spf R_k. The torsion of X may be unbounded. As everywhere, the category in Lean is the opposite of the site. The conditions on an object are the three of [DLMS, 2.3]: 𝓜 is saturated, it comes with δ_log from a prelog prism, and the map to (X, M_X) has charts by finitely generated saturated monoids étale locally.
-
-*Left for later.* 11.15 needs the framed charts in item 2 of 7.9, which are not in Lean yet.
+- *11.15.* As in 11.9(c), the F-crystals are in Lean modules over the product of the rings 𝔖_{R_i} with a descent datum. "Affine diagonal" is assumed for X_1, as in 11.12.
 
 *The category of the T.* In Lean the étale sites of Spf T and of Spf(A/I) are those of the two kinds of objects of `SpfCat` (9.15). So a log structure on X is a family that is indexed by all objects of `SpfCat` with a point of X: complete rings T with t ∈ X(T), and bounded prisms (A, I) with ρ ∈ X(A/I). In 11.4(b) the object Spf T for T = A_Z/I_Z is the complete ring, with the identity as map to the prism. So 11.4(b) connects the new category with `LogPrismOver`, and the theorems for `LogPrismOver` are used without change. The definition of an object uses σ̃ and not σ: a strict homomorphism from the log structure of one point to that of another.
 

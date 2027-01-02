@@ -96,6 +96,14 @@ theorem isEtale_iff (f : R ⟶ S) : isEtale p f ↔ IsAdicallyEtale ((toRing p).
 theorem isEtale_of_isIso (f : R ⟶ S) [IsIso f] : isEtale p f := fun n ↦
   .of_bijective (ConcreteCategory.bijective_of_isIso (((pIdeal p).level n).map f))
 
+/-- A bijective map of complete rings is an isomorphism. -/
+theorem isIso_of_bijective (f : R ⟶ S) (h : Function.Bijective ((toRing p).map f).hom) : IsIso f := by
+  let e := (RingEquiv.ofBijective _ h).toCommRingCatIso
+  exact ⟨(show S ⟶ R from e.inv), e.hom_inv_id, e.inv_hom_id⟩
+
+theorem bijective_of_isIso (f : R ⟶ S) [IsIso f] : Function.Bijective ((toRing p).map f).hom :=
+  ConcreteCategory.bijective_of_isIso ((toRing p).map f)
+
 theorem isEtale_comp {f : R ⟶ S} {g : S ⟶ T} (hf : isEtale p f) (hg : isEtale p g) : isEtale p (f ≫ g) := fun n ↦ by
   rw [Functor.map_comp, CommRingCat.hom_comp]
   exact RingHom.Etale.stableUnderComposition _ _ (hf n) (hg n)

@@ -149,6 +149,11 @@ theorem hom_ext {f g : S ⟶ T} (h : ringHom f = ringHom g) : f = g :=
 theorem map_delta (f : S ⟶ T) (a : S.ring) : ringHom f (DeltaRing.delta p a) = DeltaRing.delta p (ringHom f a) :=
   (toHom f.right).map_delta a
 
+theorem bijective_structureMap_of_iso (e : S ≅ T) (h : Function.Bijective T.structureMap) : Function.Bijective S.structureMap := by
+  have h1 : S.hom ≫ (quotientRing p).map e.hom.right = T.hom := StructuredArrow.w e.hom
+  have h2 : Function.Bijective (S.hom ≫ (quotientRing p).map e.hom.right).hom := h1 ▸ h
+  exact (Function.Bijective.of_comp_iff' (ConcreteCategory.bijective_of_isIso ((quotientRing p).map ((StructuredArrow.proj _ _).mapIso e).hom)) _).mp h2
+
 variable (S) in
 /-- The object given by a bounded prism `(A, I)` and a ring map `R → A / I`. -/
 def mk {A : Type u} [CommRing A] [DeltaRing p A] (P : Prism p A) (hP : P.IsBounded) (ρ : R →+* A ⧸ P.ideal) : PrismsOver p R :=
