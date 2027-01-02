@@ -1,6 +1,6 @@
 # General log prismatic theory: proofs
 
-This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6 and in 9.15 for stage 7. Section 10, on cohomology, and section 11, on formal schemes that are not affine, are on paper only.
+This file contains the statements and proofs for the general theory of log prisms, in the order in which they are to be formalized. It is written for the prisms of Tau Ceti, so for F = ℚ_p, and it uses its definitions of δ-rings, δ_log-structures, prisms and prelog prisms. Statements marked ✔ are proved in Lean; the names are in section 4 for stages 1 and 2, in 5.14 for stage 3, in 6.13 for stage 4, in 7.12 for stage 5, in 8.14 for stage 6, in 9.15 for stage 7 and in 11.17 for the first part of stage 9 (11.1 to 11.10). Section 10, on cohomology, and 11.11 to 11.15 are on paper only.
 
 The Lean library imports only Mathlib and Tau Ceti.
 
@@ -1680,10 +1680,10 @@ In Lean, the log structure of test 1 is the one associated with the free monoids
 | `Etale/Trivial.lean` | the trivial log structure | CrystallineCohomology, CR.5:log-algebra.1 |
 | `Prismatic/Etale/{StrictReduction,QuotientLog}.lean` | 9.5, and log structures on Spf(A/I) in two ways | [IV], §8.5 |
 | `Prismatic/Log/{LogPrismOver,LogPrismChart,LogPrismRestrict}.lean` | 9.6, 9.7 | [IV], §§8.0a, 8.20 |
-| `Prismatic/Etale/{DeltaLogInverseImage,Product}.lean`, `Prismatic/Log/{LogPrismBaseChange,LogPrismSite,LogPrismProduct}.lean` | 9.8, and step 3 of 9.11 | [IV], §8.20 |
+| `Prismatic/Etale/{DeltaLogInverseImage,Product,SiteProduct}.lean`, `Prismatic/Log/{LogPrismBaseChange,LogPrismSite}.lean` | 9.8, and step 3 of 9.11 | [IV], §8.20 |
 | `Prismatic/Log/{EtaleDescent,GlobalChart}.lean` | 9.9, 9.10 | [III], §7.2; [IV], §8.20 |
 | `Prismatic/CechObject.lean` | Čech objects, step 4 of 9.11 | [III], §7.2 |
-| `Prismatic/Log/{EtaleBaseChange,CechObjectCover}.lean` | 9.11 | [IV], §8.20 |
+| `Prismatic/Log/{EtaleBaseChange,CechObjectCover}.lean`, `Prismatic/Etale/CechObjectProduct.lean` | 9.11; the second file has the part that is the same in 11.9 | [IV], §8.20 |
 | `Examples/{Monodromy,LogSite}.lean` | 9.13 | |
 
 | Statement | Lean |
@@ -1698,7 +1698,7 @@ In Lean, the log structure of test 1 is the one associated with the free monoids
 | 9.8 | (a) `LogPrismOver.isInverseImage_log`, `LogPrismOver.isIso_iff`; (b) `LogPrismOver.exists_baseChange`, `LogPrismOver.existsUnique_desc`; (c) instances of `HasFlatPushouts`, `HasFiniteProducts`, `PreservesFiniteProducts` and `HasEpiProjections`, which give the topology `flatTopology (LogPrismOver.toPrism 𝓛)` |
 | 9.9 | `LogPrismOver.isEquivalence_crystalToDatum`, `LogPrismOver.isEquivalence_vectorBundleToDatum`, `LogPrismOver.isEquivalence_fCrystalToDatum`; the categories over R″ and R‴ `LogPrismOver.isEquivalence_toPairs`, `LogPrismOver.isEquivalence_toTriples` |
 | 9.10(a) | `LogPrismOver.hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_vectorBundle_hasGlobalChart`, `LogPrismOver.isEquivalence_restrict_fCrystal_hasGlobalChart` |
-| 9.11 | `IsCechObject`; step 1 `LogPrismOver.exists_etaleBaseChange`; step 2 `LogPrismOver.exists_coproduct_restrict`; step 3 `LogPrismOver.isCechObject_of_isLimit`; step 4 `IsCechObject.exists_selfCoproduct`, `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence`, `IsCechObject.fCrystalEquivalence`; for framed objects over charts `LogPrismOver.exists_isCechObject_of_isFramed` |
+| 9.11 | `IsCechObject`; step 1 `LogPrismOver.exists_etaleBaseChange`; step 2 `LogPrismOver.exists_isUniversalLift`, `IsCechObject.exists_coproduct_of_isUniversalLift`; step 3 `LogPrismOver.isCechObject_of_isLimit`; step 4 `IsCechObject.exists_selfCoproduct`, `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence`, `IsCechObject.fCrystalEquivalence`; for framed objects over charts `LogPrismOver.exists_isCechObject_of_isFramed` |
 | 9.13 | test 1 `EtaleGeometry.exists_isLocallyCharted_not_hasIntegralChart`, `SpfCat.exists_isLocallyCharted_not_hasIntegralChart_zmod`; test 5 `IsTrivial.of_isInverseImage`, `IsTrivial.exists_isOver` |
 
 Not formalized: 9.10(b), 9.12, 9.14, the remarks, and the parts of the tests named at the end of 9.13.
@@ -1711,7 +1711,7 @@ Differences between Lean and the text. None of them weakens a statement that is 
 - *9.5 and 9.8.* The first version of the proofs used charts étale locally. The proofs above need none, so 9.6 to 9.9 hold for every 𝓛.
 - *9.8(c).* A finite product of log prisms is constructed from the gluing of log structures on disjoint pieces (`EtaleGeometry.IsDisjointCover.exists_logStructure`), so that objects of E(∏ A_i, ∏ I_i) need not be written as products. The projections are epimorphisms because they are strict.
 - *9.9.* Crystals with descent datum are stated on the categories of the pairs of an object X of 𝒞(R, 𝓛) and one, two or three maps R′ → A_X/I_X. That these are 𝒞(R′, 𝓛′), 𝒞(R″, 𝓛″) and 𝒞(R‴, 𝓛‴) is proved separately.
-- *9.11.* The first version of the proof restricted the framed objects S_i to étale R_i-algebras. With step 1 this is not necessary. The description of a crystal by modules N_i over the rings of the single S_i is not spelled out. In Lean a crystal is a module over ∏ A_{S_i} with a descent datum over the rings of S^(1) and S^(2). The coproduct of two products is computed in `LogPrismOver.existsUnique_of_isLimit_prod`, which gives S^(1) = ∏ S_{ij}.
+- *9.11.* The first version of the proof restricted the framed objects S_i to étale R_i-algebras. With step 1 this is not necessary. The description of a crystal by modules N_i over the rings of the single S_i is not spelled out. In Lean a crystal is a module over ∏ A_{S_i} with a descent datum over the rings of S^(1) and S^(2). The coproduct of two products is computed in `existsUnique_of_isLimit_prod`, which gives S^(1) = ∏ S_{ij}.
 
 *Replacing parts of this section.* 9.1 mentions no log structures and can be offered on its own, and so can the folder `Etale/`, which mentions prisms only in comments. When Tau Ceti has the étale site of a formal scheme, it has to be shown to be an `EtaleGeometry`, in one place. Inverse images are used only through 9.3(b) to (f).
 
@@ -1931,7 +1931,7 @@ For formal schemes that are not affine 10.6(c) holds in the situation of 11.9, w
 
 ## 11. Formal schemes that are not affine, and the strict site of the literature
 
-This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. All statements are on paper only; the plan for Lean is 11.17. The results are:
+This is stage 9. In section 9 the base is Spf R for one complete ring R. Here it is a p-adic formal scheme X with a log structure. 11.1 to 11.10 are proved in Lean, and the rest is on paper only; the Lean names and the plan for the rest are in 11.17. The results are:
 
 - the log site 𝒞(X, 𝓛) is defined for X with any log structure 𝓛, and for X = Spf R it is the site of section 9 (11.3). Its maps, pushouts and products are as in the affine case (11.5);
 - crystals and F-crystals satisfy étale descent in X (11.6). So they can be computed on an affine open cover, for every p-adic formal scheme X (11.10). Nothing is assumed about the intersections of the members of the cover;
@@ -1947,7 +1947,7 @@ References: [DLMS, §2.1], [K1, §3 and 4.6] and [IV, §8.20] for the site, [I, 
 
 ### The log site over a functor
 
-**11.1 (functors on complete rings).** Let X be a functor from complete rings to sets. We think of t ∈ X(T) as a map Spf T → X. For a map f: T → T′ we write f(t), or t|T′, for the image of t in X(T′). Examples are Spf R: T ↦ Hom(R, T) for a complete ring R, and fibre products X′ ×_X X″: T ↦ X′(T) ×_{X(T)} X″(T). By Yoneda's lemma the maps of functors Spf T → X are the elements of X(T).
+**11.1 ✔ (functors on complete rings).** Let X be a functor from complete rings to sets. We think of t ∈ X(T) as a map Spf T → X. For a map f: T → T′ we write f(t), or t|T′, for the image of t in X(T′). Examples are Spf R: T ↦ Hom(R, T) for a complete ring R, and fibre products X′ ×_X X″: T ↦ X′(T) ×_{X(T)} X″(T). By Yoneda's lemma the maps of functors Spf T → X are the elements of X(T).
 
 (a) X is *additive* if X(0) has one element and X(T₁ × T₂) → X(T₁) × X(T₂) is bijective for all T₁ and T₂. Spf R and fibre products of additive functors are additive.
 
@@ -1955,7 +1955,7 @@ References: [DLMS, §2.1], [K1, §3 and 4.6] and [IV, §8.20] for the site, [I, 
 
 (c) The *disjoint union* ⊔ X_i of a family of additive functors, which may be infinite, sends T to the set of the families (e_i, t_i), where the e_i are orthogonal idempotents of T, almost all 0, with sum 1, and t_i ∈ X_i(e_iT). It is additive. A finite disjoint union of the Spf R_i is Spf ∏ R_i.
 
-**11.2 (log structures on X).** A *log structure* 𝓛 on X consists of
+**11.2 (log structures on X; all except (b) ✔).** A *log structure* 𝓛 on X consists of
 
 - a log structure 𝓛_t on Spf T for every complete ring T and t ∈ X(T),
 - a strict homomorphism 𝓛_{f,t}: 𝓛_t → f_*𝓛_{f(t)} over 𝒪 → f_*𝒪 for every map f: T → T′,
@@ -1974,7 +1974,7 @@ such that 𝓛_{id,t} = id and 𝓛_{gf,t} = 𝓛_{g,f(t)} ∘ 𝓛_{f,t}. A hom
 
 In (a) the choice of inverse images is made once, and afterwards pullbacks are equalities. This is why the definition uses families.
 
-**11.3 (the site).** Let X be a functor on complete rings with a log structure 𝓛. An object of 𝒞(X, 𝓛) is Z = (A, I, ρ, 𝓜, σ), where
+**11.3 ✔ (the site).** Let X be a functor on complete rings with a log structure 𝓛. An object of 𝒞(X, 𝓛) is Z = (A, I, ρ, 𝓜, σ), where
 
 - (A, I) is a bounded prism and ρ ∈ X(A/I);
 - 𝓜 is an integral log structure on (E(A, I), 𝒪) with a δ_log-structure;
@@ -1986,7 +1986,7 @@ Let 𝒫(X) be the category of the pairs of a bounded prism (A, I) and an elemen
 
 *The affine case.* For X = Spf R the category 𝒞(X, 𝓛) is isomorphic to the category 𝒞(R, 𝓛_{id}) of 9.6. Indeed 𝓛_{ρ,id} is strict. So the homomorphisms σ: 𝓛_ρ → 𝓜̄ over 𝒪 are the homomorphisms σ̃: 𝓛_{id} → ρ_*𝓜̄ over ρ, and σ is an isomorphism if and only if σ̃ is strict. The conditions on maps agree by the uniqueness in 9.3(b).
 
-**11.4 (lemma: change of X, and the objects under an object).** (a) Let X′ → X be a map. Then 𝒞(X′, 𝓛|X′) is the category of the pairs of an object Z of 𝒞(X, 𝓛) and an element z of X′(A_Z/I_Z) with image ρ_Z. The maps (Z, z) → (Y, y) are the maps k: Z → Y in 𝒞(X, 𝓛) whose reduction sends z to y.
+**11.4 ✔ (lemma: change of X, and the objects under an object).** (a) Let X′ → X be a map. Then 𝒞(X′, 𝓛|X′) is the category of the pairs of an object Z of 𝒞(X, 𝓛) and an element z of X′(A_Z/I_Z) with image ρ_Z. The maps (Z, z) → (Y, y) are the maps k: Z → Y in 𝒞(X, 𝓛) whose reduction sends z to y.
 
 (b) Let Z be an object of 𝒞(X, 𝓛) and T = A_Z/I_Z. Regard ρ_Z as a map Spf T → X, and let 𝓛_Z be the pullback of 𝓛 to Spf T. Then Z, with id_T, is an object of 𝒞(Spf T, 𝓛_Z), and the functor 𝒞(Spf T, 𝓛_Z) → 𝒞(X, 𝓛) induces an isomorphism between the categories of the objects under Z.
 
@@ -1996,7 +1996,7 @@ Let 𝒫(X) be the category of the pairs of a bounded prism (A, I) and an elemen
 
 So statements on maps out of an object, and on pushouts, follow from section 9 for Spf T.
 
-**11.5 (theorem; the analogue of 9.7(b) and 9.8).** (a) All maps in 𝒞(X, 𝓛) are strict, and (g, h) is an isomorphism if and only if g is one.
+**11.5 ✔ (theorem; the analogue of 9.7(b) and 9.8).** (a) All maps in 𝒞(X, 𝓛) are strict, and (g, h) is an isomorphism if and only if g is one.
 
 (b) *(base change)* For Z in 𝒞(X, 𝓛) and a map g: U(Z) → V in 𝒫(X) there is a map Z → Z_V over g with U(Z_V) = V, and it has the universal property of 9.8(b).
 
@@ -2014,7 +2014,7 @@ So (C1) and (C2) of 5.7 hold for the class of all covers. If X is additive, the 
 
 (e) *Fully faithful:* let Z and Y be objects and g: U(Z) → U(Y) a map. The reduction of g makes Y an object of 𝒞(Spf T, 𝒪^×) for T = A_Z/I_Z. So by 11.4(a) and 9.7(b) there is exactly one map Z → Y over g. *Essentially surjective:* let (A, I, ρ) be in 𝒫(X). By 9.7(b) for Spf(A/I) there is an object of 𝒞(Spf(A/I), 𝒪^×) over (A, I, id), and its image in 𝒞(X, 𝒪^×) lies over (A, I, ρ). ∎
 
-**11.6 (theorem: étale descent in X).** Let u: X′ → X be étale locally surjective, X″ = X′ ×_X X′ and X‴ = X′ ×_X X′ ×_X X′, and let 𝓛′, 𝓛″, 𝓛‴ be the pullbacks of 𝓛. Then crystals on 𝒞(X, 𝓛) are equivalent to crystals 𝓕′ on 𝒞(X′, 𝓛′) with an isomorphism ε: q₀^*𝓕′ ≅ q₁^*𝓕′ on 𝒞(X″, 𝓛″) that satisfies the cocycle condition on 𝒞(X‴, 𝓛‴). This holds for modules over Z ↦ A_Z/J_Zⁿ, for vector bundles and for F-crystals.
+**11.6 ✔ (theorem: étale descent in X).** Let u: X′ → X be étale locally surjective, X″ = X′ ×_X X′ and X‴ = X′ ×_X X′ ×_X X′, and let 𝓛′, 𝓛″, 𝓛‴ be the pullbacks of 𝓛. Then crystals on 𝒞(X, 𝓛) are equivalent to crystals 𝓕′ on 𝒞(X′, 𝓛′) with an isomorphism ε: q₀^*𝓕′ ≅ q₁^*𝓕′ on 𝒞(X″, 𝓛″) that satisfies the cocycle condition on 𝒞(X‴, 𝓛‴). This holds for modules over Z ↦ A_Z/J_Zⁿ, for vector bundles and for F-crystals.
 
 *Proof.* For Z in 𝒞(X, 𝓛) let F(Z) ⊆ X′(A_Z/I_Z) be the set of the elements with image ρ_Z. By 11.4(a) 𝒞(X, 𝓛)_F, 𝒞(X, 𝓛)_{F×F} and 𝒞(X, 𝓛)_{F×F×F} are the categories 𝒞(X′, 𝓛′), 𝒞(X″, 𝓛″) and 𝒞(X‴, 𝓛‴). Let 𝒦 be the class of all covers. (C1) and (C2) hold by 11.5. For (C3′) let Z be an object and T = A_Z/I_Z. There are a covering map T → T′ in E(T) and an element of X′(T′) over ρ_Z|T′. By 9.2(d) T′ = B/IB for an object B of E(A_Z, I_Z), and A_Z → B is a cover. So F is not empty for the base change of Z along A_Z → B. Now 9.1 applies. ∎
 
@@ -2022,17 +2022,17 @@ As 𝓛″ is the pullback of 𝓛, it is the pullback of 𝓛′ along both pro
 
 For the trivial log structure, 11.6 and 11.5(e) are étale descent for crystals and F-crystals on the prismatic site of X.
 
-**11.7 (disjoint unions).** Let X = ⊔ X_i for additive functors X_i, 𝓛 a log structure on X and 𝓛_i its pullback to X_i. Then a crystal on 𝒞(X, 𝓛) is the same as a family of crystals on the 𝒞(X_i, 𝓛_i), for the three kinds of crystals in 11.6.
+**11.7 ✔ (disjoint unions).** Let X = ⊔ X_i for additive functors X_i, 𝓛 a log structure on X and 𝓛_i its pullback to X_i. Then a crystal on 𝒞(X, 𝓛) is the same as a family of crystals on the 𝒞(X_i, 𝓛_i), for the three kinds of crystals in 11.6.
 
 *Proof.* Let Z be in 𝒞(X, 𝓛), T = A_Z/I_Z, and let (e_i, t_i) be the element ρ_Z. The e_iT are étale over T, and T is the product of finitely many of them. By 9.2(d) they are the reductions of objects A_i of E(A_Z, I_Z), and A_Z = ∏ A_i. Let Z_i be the base change of Z to A_i. It is an object of 𝒞(X_i, 𝓛_i). A map Z → Y sends the idempotents of ρ_Z to those of ρ_Y, so it induces maps Z_i → Y_i.
 
 A module N over ∏ A_i is the product of the modules N ⊗ A_i. So for a crystal 𝓕 we have 𝓕(Z) = ∏ 𝓕(Z_i), and 𝓕 is determined by its restrictions to the 𝒞(X_i, 𝓛_i). Conversely, for crystals 𝓕_i on the 𝒞(X_i, 𝓛_i) let 𝓕(Z) = ∏ 𝓕_i(Z_i). Only finitely many factors are not 0. This is a crystal with the given restrictions. Morphisms, vector bundles and Frobenius structures are treated in the same way. ∎
 
-**11.8 (objects with a chart on A).** Let 𝓛 be locally charted and let 𝒞_ch(X, 𝓛) be the full subcategory of the Z for which 𝓜_Z has a chart M → 𝓜_Z(A_Z) for some integral monoid M. Restriction to 𝒞_ch(X, 𝓛) is an equivalence for the three kinds of crystals in 11.6.
+**11.8 ✔ (objects with a chart on A).** Let 𝓛 be locally charted and let 𝒞_ch(X, 𝓛) be the full subcategory of the Z for which 𝓜_Z has a chart M → 𝓜_Z(A_Z) for some integral monoid M. Restriction to 𝒞_ch(X, 𝓛) is an equivalence for the three kinds of crystals in 11.6.
 
 *Proof.* Let Z → Y be a map with Z in 𝒞_ch(X, 𝓛). As it is strict, Y is in 𝒞_ch(X, 𝓛) by 9.3(c). Let Z be any object and T = A_Z/I_Z. The log structure of 𝓛_Z on Spf T is locally charted. So by the proof of 9.10(a), for the object Z of 𝒞(Spf T, 𝓛_Z), there is a cover Z → Z′ with Z′ in 𝒞_ch. Now special case 1 of 9.1 applies. ∎
 
-**11.9 (framed objects on pieces).** A map v: Spf R₁ → X is *affine étale* if for every T and t ∈ X(T) there is an object T₁ of E(T) with Spf T ×_X Spf R₁ ≅ Spf T₁ over Spf T. Maps v_i: Spf R_i → X, i = 1, …, m, form an *affine étale cover* if all of them are affine étale and the T → T_i form a covering family for every t ∈ X(T).
+**11.9 ✔ (framed objects on pieces).** A map v: Spf R₁ → X is *affine étale* if for every T and t ∈ X(T) there is an object T₁ of E(T) with Spf T ×_X Spf R₁ ≅ Spf T₁ over Spf T. Maps v_i: Spf R_i → X, i = 1, …, m, form an *affine étale cover* if all of them are affine étale and the T → T_i form a covering family for every t ∈ X(T).
 
 Let X be additive, let (v_i) be an affine étale cover, and let 𝓛_i be the pullback of 𝓛 to Spf R_i. For indices i₀, …, i_n let R_{i₀…i_n} be the complete ring with Spf R_{i₀…i_n} = Spf R_{i₀} ×_X … ×_X Spf R_{i_n}. It exists by induction on n, and it is étale over every R_{i_k}. For every i let S_i be a Čech object of 𝒞(Spf R_i, 𝓛_i), in the sense of the proof of 9.11; for example 𝓛_i has a chart P_i with (P1), and S_i is framed for it and a family of elements of R_i. Then 9.11 holds for 𝒞(X, 𝓛) in place of 𝒞(R, 𝓛):
 
@@ -2054,7 +2054,7 @@ So the results on cohomology in section 10 hold for 𝒞(X, 𝓛) if X is additi
 
 ### p-adic formal schemes
 
-**11.10 (formal schemes as functors).** A *p-adic formal scheme* X is a formal scheme that is covered by open subsets isomorphic to Spf R for complete rings R, with the p-adic topology. We also write X for the functor T ↦ Hom(Spf T, X). For X = Spf R it is the functor Spf R of 11.1, because every ring map R → T is continuous. The formal scheme X is arbitrary here: its rings need not have bounded p-power torsion.
+**11.10 ✔ (formal schemes as functors).** A *p-adic formal scheme* X is a formal scheme that is covered by open subsets isomorphic to Spf R for complete rings R, with the p-adic topology. We also write X for the functor T ↦ Hom(Spf T, X). For X = Spf R it is the functor Spf R of 11.1, because every ring map R → T is continuous. The formal scheme X is arbitrary here: its rings need not have bounded p-power torsion.
 
 (a) The functor X is additive, and the functor of a disjoint union of p-adic formal schemes is the disjoint union of their functors.
 
@@ -2178,7 +2178,7 @@ If X is quasi-compact but the intersections are not affine, or if X is not quasi
 
 ### Tests and Lean files
 
-**11.16 (tests).**
+**11.16 (tests; 3 and 4 ✔).**
 
 1. *The projective line.* Let X be the p-adic completion of ℙ¹ over ℤ_p, with the trivial log structure, covered by X_0 = Spf ℤ_p⟨T⟩ and X_1 = Spf ℤ_p⟨T^{−1}⟩, and let 𝒪(1) be the line bundle on X. For Z in 𝒫(X) let 𝓕(Z) = ρ_Z^*𝒪(1)/p. This is a module over A_Z/J_Z = (A_Z/I_Z)/p and a crystal. In 11.10(c) it is given by free modules of rank 1 over X_0 and X_1 and the isomorphism ε_{01} that is multiplication by T or by T^{−1}, according to the convention.
    *An object that does not lie over an affine open subset.* Let D = 𝔽_p[a, b, c, d]/(a + d − 1, ad − bc). The points of Spec D are the idempotent 2×2-matrices of rank 1, and the image of the matrix gives a surjective map Spec D → ℙ¹. It is a bundle of affine lines, so the map Pic ℙ¹ → Pic D is injective, and the pullback of 𝒪(1) is not trivial. As D is smooth over 𝔽_p, there is a complete ring A without p-torsion with A/p = D and with a lift of the Frobenius. So (A, (p)) with Spec D → X is an object Z of 𝒫(X), with 𝓕(Z) not free. The element ρ_Z ∈ X(D) is not in X_0(D) ∪ X_1(D). So the functor of X is not the union of those of X_0 and X_1, and the covering map T → T′ in 11.1(b) is needed.
@@ -2188,25 +2188,63 @@ If X is quasi-compact but the intersections are not affine, or if X is not quasi
 5. *A log structure without a chart on X.* On X as in test 1 let M_X be the log structure of the divisor T = 0: on X_0 it is associated with ℕ → ℤ_p⟨T⟩, 1 ↦ T, and on X_1 it is trivial. On X_0 ∩ X_1 the element T is a unit, so both are trivial there. X is not affine, and M_X has no chart on X. Indeed let m be a section of M_X over X. On X_0 the sheaf M_X/𝒪^× is the constant sheaf ℕ on the closed subset T = 0, which is connected, so m = T^n·v with n ≥ 0 and v ∈ ℤ_p⟨T⟩^×. On X_1 m is a unit. So α(m) is an element of H⁰(X, 𝒪) = ℤ_p that is a unit, and T^n·v is constant, so n = 0. So M_X(X) = ℤ_p^×, and the log structure of any P → M_X(X) is trivial. But M_X is not. By 11.10(c) the crystals on 𝒞(X, M_X) are crystals on 𝒞(ℤ_p⟨T⟩, ℕ) and on 𝒫(ℤ_p⟨T^{−1}⟩) with an isomorphism over 𝒫(ℤ_p⟨T^±⟩).
 6. *Intersections that are not affine.* Let X be two copies of the p-adic completion of the affine plane over ℤ_p, with coordinates T_1 and T_2, glued along the open subset D(T_1) ∪ D(T_2). Here X is quasi-compact, but the intersection of the two copies is not affine. So 11.9 does not apply to this cover, and 11.10(c) does. The intersection is described by its two affine open subsets and their intersection, which is affine.
 
-**11.17 (plan for Lean).** Paths are relative to `LogPrismatic/LogPrismatic/`.
+In Lean, test 3 is the covering map 𝔽_p → S with S/p ≅ 𝔽_q over X = Spf 𝔽_p. In test 4 the affine case is stated for the formal scheme Spf R of Tau Ceti, and for X = ∅ every object has the zero ring. There is one more test: the constant functor with two points is not additive.
+
+**11.17 (Lean files).** Paths are relative to `LogPrismatic/LogPrismatic/`. The files of the first table are in the state "proved, not offered".
+
+| File | Content | Roadmap of Tau Ceti |
+|---|---|---|
+| `Etale/Functor.lean` | 11.1, and the affine étale covers of 11.9; no prisms, no log structures | none (functors on complete rings) |
+| `Etale/LogFamily.lean` | 11.2 for any category with étale sites; no prisms | CrystallineCohomology, CR.5:log-algebra.1 |
+| `Prismatic/Etale/{Points,CoverOver}.lean` | points with values in A/I; étale covers of Spf(A/I) and of prisms | PrismaticCohomology, §6.1 |
+| `Prismatic/Log/{LogPrismOverFunctor,FunctorRestrict}.lean` | 11.3, 11.4, 11.5(a), (b) | [IV], §8.20 |
+| `Prismatic/Log/{FunctorSite,FunctorTrivial}.lean` | 11.5(c), (d); 11.5(e) | [IV], §8.20 |
+| `Pullback/Product.lean`, `Crystal/{Determined,Product}.lean` | a crystal on a finite product is the product of its values; no prisms | [III], §7.2 |
+| `Crystal/{FamilyDescent,Disjoint,Family}.lean` | 9.1 for covers with several members, and families of crystals; no prisms | [III], §7.2 |
+| `Prismatic/Log/{FunctorDescent,FunctorChart}.lean` | 11.6, 11.7, 11.8 | [III], §7.2; [IV], §8.20 |
+| `Prismatic/Etale/{SiteProduct,CechObjectProduct}.lean` | products of Čech objects, for 9.11 and 11.9 | [IV], §8.20 |
+| `Prismatic/Log/FunctorCech.lean` | 11.9 | [IV], §8.20 |
+| `FormalScheme/Points.lean` | 11.10(a), (b); no prisms, no log structures | [I], §1.0 |
+| `Prismatic/Log/FormalScheme.lean` | 11.10(c) | [IV], §8.20 |
+| `Examples/FormalScheme.lean` | 11.16 | |
+
+| Statement | Lean |
+|---|---|
+| 11.1 | `FormalFunctor`, `FormalFunctor.spf`, `FormalFunctor.ofPoint`, `FormalFunctor.fiberProd`; (a) `FormalFunctor.IsAdditive` and its instances; (b) `FormalFunctor.IsEtaleLocallySurjective`, `FormalFunctor.IsEtaleLocallySurjective.fiberSnd`; (c) `FormalFunctor.IsDisjointUnion` |
+| 11.2 | `EtaleGeometry.LogFamily`, `EtaleGeometry.LogFamily.pullback`, `EtaleGeometry.LogFamily.unit`; (a) `EtaleGeometry.LogFamily.exists_of_logStructure`, `LogPrismOverFunctor.exists_isInverseImage_of_bijective` |
+| 11.3 | `LogPrismOverFunctor`, `LogPrismOverFunctor.toPoints`; the affine case `LogPrismOverFunctor.isEquivalence_ofPoint_id`, `LogPrismOverFunctor.isEquivalence_ofPoint_of_bijective` |
+| 11.4 | (a) `LogPrismOverFunctor.toElements`, `LogPrismOverFunctor.isEquivalence_toElements`; (b) `LogPrismOverFunctor.ofPoint`, `LogPrismOverFunctor.isEquivalence_pointToElements` |
+| 11.5 | (a) `LogPrismOverFunctor.isInverseImage_log`, `LogPrismOverFunctor.isIso_iff`; (b) `LogPrismOverFunctor.exists_baseChange`, `LogPrismOverFunctor.existsUnique_desc`; (c), (d) instances of `HasFlatPushouts`, `HasFiniteProducts`, `PreservesFiniteProducts` and `HasEpiProjections`; (e) `LogPrismOverFunctor.isEquivalence_toPoints` |
+| 11.6 | `LogPrismOverFunctor.isEquivalence_crystalToDatum`, `LogPrismOverFunctor.isEquivalence_vectorBundleToDatum`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum`; the objects of a descent datum as families of crystals `LogPrismOverFunctor.isEquivalence_crystal_toFamily`, `LogPrismOverFunctor.isEquivalence_vectorBundle_toFamily`, `LogPrismOverFunctor.isEquivalence_fCrystal_toFamily`; homomorphisms over X″ and X‴ as families `LogPrismOverFunctor.bijective_restrict_toFamilyPairs`, `LogPrismOverFunctor.bijective_restrict_toFamilyTriples` |
+| 11.7 | `LogPrismOverFunctor.isEquivalence_crystal_of_isDisjointUnion`, `LogPrismOverFunctor.isEquivalence_vectorBundle_of_isDisjointUnion`, `LogPrismOverFunctor.isEquivalence_fCrystal_of_isDisjointUnion` |
+| 11.8 | `LogPrismOverFunctor.hasGlobalChart`, `LogPrismOverFunctor.exists_prismCover_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_vectorBundle_hasGlobalChart`, `LogPrismOverFunctor.isEquivalence_restrict_fCrystal_hasGlobalChart` |
+| 11.9 | `FormalFunctor.IsAffineEtaleCover`, `CompleteRing.IsEtaleCovering.isAffineEtaleCover`; step 1 `LogPrismOverFunctor.exists_isUniversalLift`; (a) `LogPrismOverFunctor.isCechObject_of_isLimit`, `LogPrismOverFunctor.exists_isCechObject`; (b) `existsUnique_of_isLimit_prod`; (c) `IsCechObject.crystalEquivalence`, `IsCechObject.vectorBundleEquivalence`, `IsCechObject.fCrystalEquivalence`, with `LogPrismOverFunctor.exists_isCover_isOrientable` |
+| 11.10 | `FormalScheme.points`, `FormalScheme.bijective_ofPoint_spf`; (a) an instance of `FormalFunctor.IsAdditive`, `FormalScheme.isDisjointUnion_of_disjoint`; (b) `FormalScheme.isEtaleLocallySurjective_of_iSup_eq_top`; (c) `LogPrismOverFunctor.isEquivalence_crystalToDatum_openCover`, `LogPrismOverFunctor.isEquivalence_vectorBundleToDatum_openCover`, `LogPrismOverFunctor.isEquivalence_fCrystalToDatum_openCover`, and for the intersections `LogPrismOverFunctor.bijective_restrict_inf`, `LogPrismOverFunctor.bijective_restrict_inf₃` |
+
+Not formalized: 11.2(b), the remarks, tests 1, 2, 5 and 6 of 11.16, and 11.11 to 11.15, for which the plan is below.
+
+Differences between Lean and the text. None of them weakens a statement that is marked ✔.
+
+- *Families of maps.* In Lean "étale locally surjective" is a property of a family of maps X_i → X with any index set: every point of X lifts, on a finite étale covering family of Spf T, to points of some of the X_i. For one map it is 11.1(b), and for an open cover it replaces the map ⊔ X_i → X. So 11.6 and 11.10(c) are one theorem, and the disjoint union of functors is not constructed. It appears in 11.7 as a property of a family of maps.
+- *11.1(a).* An additive functor is one that gives a bijection for every ring T that is a finite product of rings T_i, with any finite index set. The empty product is the condition on X(0).
+- *11.2(a)* is proved in the form that is used: every log structure on Spf R is the member at id_R of a log structure on the functor. The statement on homomorphisms is not stated.
+- *11.3.* The affine case is an equivalence of categories, and not an isomorphism.
+- *11.6.* A crystal with descent datum is stated on the category of the pairs of an object Z and a lift of its point to one of the X_i. That this is a family of crystals on the 𝒞(X_i, 𝓛_i), and that the isomorphism and the cocycle condition are families over the X_i ×_X X_j and X_i ×_X X_j ×_X X_k, is proved separately.
+- *11.9(c).* As in 9.11, a crystal is in Lean a module over ∏ A_{S_i} with a descent datum over the rings of S^(1) and S^(2). The description by modules over the single rings is not spelled out.
+- *11.10.* Lean takes all formal schemes of Tau Ceti, and not only the p-adic ones. The functor of points only sees the maps from the Spf T with the p-adic topology. So the statements are true in general, but they describe X itself only if X is p-adic.
+- *Log structures on X.* In Lean 𝓛 is always a log structure on the functor of points. That log structures on the étale site of X are the same is 11.13, on paper only.
+
+*The plan for the rest.*
 
 | File | Content | Uses from Tau Ceti | Roadmap |
 |---|---|---|---|
-| `Etale/Functor.lean` | 11.1; no prisms, no log structures | | none (functors on complete rings) |
-| `Etale/LogFamily.lean` | 11.2 for any category with étale sites; no prisms | | CrystallineCohomology, CR.5:log-algebra.1 |
-| `Prismatic/Log/{LogPrismOverFunctor, UnderObject}.lean` | 11.3, 11.4, 11.5 | | [IV], §8.20 |
-| `Prismatic/Log/{FunctorDescent, FunctorChart}.lean` | 11.6, 11.7, 11.8 | | [III], §7.2; [IV], §8.20 |
-| `Prismatic/Log/FunctorCech.lean` | 11.9 | | [IV], §8.20 |
-| `FormalScheme/Points.lean` | 11.10(a), (b); no prisms, no log structures | `AlgebraicGeometry/FormalScheme/{Basic, Morphism, Spf/HomEquiv}` | [I], §1.0 |
-| `Prismatic/Log/FormalScheme.lean` | 11.10(c) | | [IV], §8.20 |
 | `FormalScheme/{Special, Etale, AffineEtale}.lean` | 11.11, 11.12; no prisms, no log structures | `FormalScheme/{Thickening, Gluing}`, `Sites/Etale/TopologicalInvariance/Thickening` | [I], §1.0 |
 | `FormalScheme/LogStructure.lean` | 11.13; no prisms | | CrystallineCohomology, CR.5:log-algebra.1 |
 | `Prismatic/Log/StrictSite.lean` | 11.14 | | [IV], §8.20 |
-| `Examples/FormalScheme.lean` | 11.16 | | |
 
-*Order.* 11.1 to 11.9 need nothing from geometry. With 11.10 they give the site and étale descent for all p-adic formal schemes. 11.11 to 11.13 are independent of them, and they are needed only for étale covers that are not open and for 11.14. So the first part is useful without the second one.
+11.11 to 11.13 are needed only for étale covers of X that are not open, and for 11.14.
 
-*The category of the T.* In Lean the étale sites of Spf T and of Spf(A/I) are those of the two kinds of objects of `SpfCat` (9.15). So a log structure on X is a family that is indexed by all objects of `SpfCat` with a point of X: complete rings T with t ∈ X(T), and bounded prisms (A, I) with ρ ∈ X(A/I). In 11.4(b) the object Spf T for T = A_Z/I_Z is the complete ring, with the identity as map to the prism. So 11.4(b) connects the new category with `LogPrismOver`, and the theorems for `LogPrismOver` are used without change. The definition in 11.3 uses σ̃ and not σ if this is easier: a strict homomorphism from the log structure of one point to that of another.
+*The category of the T.* In Lean the étale sites of Spf T and of Spf(A/I) are those of the two kinds of objects of `SpfCat` (9.15). So a log structure on X is a family that is indexed by all objects of `SpfCat` with a point of X: complete rings T with t ∈ X(T), and bounded prisms (A, I) with ρ ∈ X(A/I). In 11.4(b) the object Spf T for T = A_Z/I_Z is the complete ring, with the identity as map to the prism. So 11.4(b) connects the new category with `LogPrismOver`, and the theorems for `LogPrismOver` are used without change. The definition of an object uses σ̃ and not σ: a strict homomorphism from the log structure of one point to that of another.
 
 *The strict site.* (X, M_X)^str has no definition in Tau Ceti. In Lean 11.14 is the statement that the log prisms with a chart, as in [K1, 3.3], that are strict over (X, M_X) form the category 𝒞_ch(X, 𝓛). The étale site of Spf A in the remark in 11.11 is E(A, I) by definition.
 

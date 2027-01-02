@@ -153,6 +153,15 @@ attribute [instance] addCommGroup module
 
 variable {F G}
 
+/-- The elements of an extension at `X` are the compatible families of elements of the values of `F`. -/
+def IsDetermined {X : 𝒟} (e : F.Extension X) : Prop := ∀ y : ∀ {Z : 𝒟} (hZ : P Z), (X ⟶ Z) → F.on hZ,
+  (∀ {Z Z' : 𝒟} (hZ : P Z) (hZ' : P Z') (g : X ⟶ Z) (a : Z ⟶ Z'), y hZ' (g ≫ a) = F.tr hZ hZ' a (y hZ g)) →
+    ∃! x, ∀ {Z : 𝒟} (hZ : P Z) (g : X ⟶ Z), e.ρ hZ g x = y hZ g
+
+theorem IsDetermined.ext {X : 𝒟} {e : F.Extension X} (he : e.IsDetermined) {x y : e.carrier}
+    (h : ∀ {Z : 𝒟} (hZ : P Z) (g : X ⟶ Z), e.ρ hZ g x = e.ρ hZ g y) : x = y :=
+  (he (fun hZ g ↦ e.ρ hZ g y) fun hZ hZ' g a ↦ e.ρ_comp hZ hZ' g a y).unique h fun _ _ ↦ rfl
+
 include HK in
 theorem ρ_injective {X C : 𝒟} (e : F.Extension X) {f : X ⟶ C} (hf : K f) (hC : P C) :
     Function.Injective (e.ρ hC f) := (e.isBaseChangeMap hC f).injective (HK.faithfullyFlat f hf)
@@ -178,6 +187,11 @@ theorem exists_glue {X : 𝒟} (e : F.Extension X) (y : ∀ {Z : 𝒟} (hZ : P Z
   have hQ := hP t hZ
   apply (F.isBaseChangeMap_tr hZ hQ t).injective (HK.faithfullyFlat t ht)
   rw [← e.ρ_comp, ← hy, ← sq.w, e.ρ_comp hC hQ, hx, hy hC hQ]
+
+include HK hP hK in
+theorem isDetermined {X : 𝒟} (e : F.Extension X) : e.IsDetermined := fun y hy ↦ by
+  obtain ⟨x, hx⟩ := e.exists_glue HK hP hK y hy
+  exact ⟨x, hx, fun x' hx' ↦ e.ext HK hK fun hZ g ↦ (hx' hZ g).trans (hx hZ g).symm⟩
 
 end Extension
 
@@ -236,35 +250,30 @@ def extensionOf (F : Crystal 𝒪) (X : 𝒟) : ((restrict P.ι).obj F).Extensio
   ρ_comp _ _ g e x := F.obj.map_comp g e x
   isBaseChangeMap _ g := F.property g
 
-variable (hK : ∀ X : 𝒟, ∃ (C : 𝒟) (f : X ⟶ C), K f ∧ P C)
-
-include HK hP hK in
-/-- Extensions at all objects form a crystal. -/
-theorem exists_restrict_iso : ∃ F' : Crystal 𝒪, Nonempty ((restrict P.ι).obj F' ≅ F) := by
-  have h0 : ∀ X, Nonempty (F.Extension X) := fun X ↦ by
-    obtain ⟨C, f, hf, hC⟩ := hK X
-    exact nonempty_extension HK hP F hf hC
-  let e := fun X ↦ (h0 X).some
+/-- **Extensions at all objects form a crystal**, if their elements are the compatible families of elements of the values of `F`. -/
+theorem exists_restrict_iso_of_extension (e : ∀ X, F.Extension X) (he : ∀ X, (e X).IsDetermined)
+    (hm : ∀ {X Y : 𝒟} (a : X ⟶ Y) (m : (e X).carrier →ₛₗ[(𝒪.map a).hom] (e Y).carrier),
+      (∀ x {Z : 𝒟} (hZ : P Z) (g : Y ⟶ Z), (e Y).ρ hZ g (m x) = (e X).ρ hZ (a ≫ g) x) → IsBaseChangeMap (𝒪.map a).hom m) :
+    ∃ F' : Crystal 𝒪, Nonempty ((restrict P.ι).obj F' ≅ F) := by
+  have ext {X : 𝒟} {x y : (e X).carrier} (h : ∀ {Z : 𝒟} (hZ : P Z) (g : X ⟶ Z), (e X).ρ hZ g x = (e X).ρ hZ g y) : x = y :=
+    (he X).ext h
   have key : ∀ {X Y : 𝒟} (a : X ⟶ Y) (x : (e X).carrier), ∃ y : (e Y).carrier, ∀ {Z : 𝒟} (hZ : P Z) (g : Y ⟶ Z),
       (e Y).ρ hZ g y = (e X).ρ hZ (a ≫ g) x := fun {X Y} a x ↦
-    (e Y).exists_glue HK hP hK (fun hZ g ↦ (e X).ρ hZ (a ≫ g) x) fun hZ hZ' g b ↦ by
-      rw [← (e X).ρ_comp, Category.assoc]
-  choose m hm using @key
+    (he Y (fun hZ g ↦ (e X).ρ hZ (a ≫ g) x) fun hZ hZ' g b ↦ by
+      rw [← (e X).ρ_comp, Category.assoc]).exists
+  choose m hm' using @key
+  let M {X Y : 𝒟} (a : X ⟶ Y) : (e X).carrier →ₛₗ[(𝒪.map a).hom] (e Y).carrier :=
+    { toFun := m a
+      map_add' := fun x y ↦ ext fun hZ g ↦ by rw [map_add, hm', hm', hm', map_add]
+      map_smul' := fun r x ↦ ext fun hZ g ↦ by
+        rw [map_smulₛₗ, hm', hm', map_smulₛₗ, ← RingHom.comp_apply, hom_comp] }
   let F' : OModule 𝒪 :=
     { obj := fun X ↦ (e X).carrier
-      map := fun {X Y} a ↦
-        { toFun := m a
-          map_add' := fun x y ↦ (e Y).ext HK hK fun hZ g ↦ by rw [map_add, hm, hm, hm, map_add]
-          map_smul' := fun r x ↦ (e Y).ext HK hK fun hZ g ↦ by
-            rw [map_smulₛₗ, hm, hm, map_smulₛₗ, ← RingHom.comp_apply, hom_comp] }
-      map_id := fun X x ↦ (e X).ext HK hK fun hZ g ↦ (hm _ _ hZ g).trans (by rw [Category.id_comp])
-      map_comp := fun {X Y Z} a b x ↦ (e Z).ext HK hK fun hZ g ↦ (hm _ _ hZ g).trans
-        (((hm b (m a x) hZ g).trans (hm a x hZ _)).trans (by rw [Category.assoc])).symm }
-  have hF' : OModule.IsCrystal 𝒪 F' := fun X Y a ↦ by
-    obtain ⟨C, f, hf, hC⟩ := hK Y
-    exact IsBaseChangeMap.of_faithfullyFlat (hom_comp a f) (l' := (e Y).ρ hC f) (l'' := (e X).ρ hC (a ≫ f))
-      (fun x ↦ (hm a x hC f).symm) (HK.faithfullyFlat f hf) ((e Y).isBaseChangeMap hC f)
-      ((e X).isBaseChangeMap hC _)
+      map := M
+      map_id := fun X x ↦ ext fun hZ g ↦ (hm' _ _ hZ g).trans (by rw [Category.id_comp])
+      map_comp := fun {X Y Z} a b x ↦ ext fun hZ g ↦ (hm' _ _ hZ g).trans
+        (((hm' b (m a x) hZ g).trans (hm' a x hZ _)).trans (by rw [Category.assoc])).symm }
+  have hF' : OModule.IsCrystal 𝒪 F' := fun X Y a ↦ hm a (M a) (hm' a)
   refine ⟨⟨F', hF'⟩, ⟨ObjectProperty.isoMk _ (OModule.isoOfBijective (M := (OModule.restrict P.ι).obj F') (N := F.obj)
     ⟨fun X ↦ ?_, ?_⟩ ?_)⟩⟩
   · exact
@@ -274,12 +283,25 @@ theorem exists_restrict_iso : ∃ F' : Crystal 𝒪, Nonempty ((restrict P.ι).o
           (congrArg (· • (e X.obj).ρ X.property (𝟙 _) x) (hom_id X.obj a)) }
   · intro X Y a x
     have h1 : 𝟙 X.obj ≫ a.hom = a.hom ≫ 𝟙 Y.obj := by rw [Category.comp_id, Category.id_comp]
-    refine (hm a.hom x Y.property (𝟙 _)).trans (Eq.trans ?_ ((e X.obj).ρ_comp X.property Y.property (𝟙 _) a.hom x))
+    refine (hm' a.hom x Y.property (𝟙 _)).trans (Eq.trans ?_ ((e X.obj).ρ_comp X.property Y.property (𝟙 _) a.hom x))
     rw [h1]
   · intro X
     have h1 : Function.Bijective ((e X.obj).ρ X.property (𝟙 _)) := (IsBaseChangeMap.iff_bijective
       ⟨fun a b h ↦ by rwa [hom_id, hom_id] at h, fun a ↦ ⟨a, hom_id _ a⟩⟩).mp ((e X.obj).isBaseChangeMap _ _)
     exact h1
+
+variable (hK : ∀ X : 𝒟, ∃ (C : 𝒟) (f : X ⟶ C), K f ∧ P C)
+
+include HK hP hK in
+/-- Extensions at all objects exist, and form a crystal. -/
+theorem exists_restrict_iso : ∃ F' : Crystal 𝒪, Nonempty ((restrict P.ι).obj F' ≅ F) := by
+  have h0 : ∀ X, Nonempty (F.Extension X) := fun X ↦ by
+    obtain ⟨C, f, hf, hC⟩ := hK X
+    exact nonempty_extension HK hP F hf hC
+  refine exists_restrict_iso_of_extension F (fun X ↦ (h0 X).some) (fun X ↦ Extension.isDetermined HK hP hK _) fun {X Y} a m hm ↦ ?_
+  obtain ⟨C, f, hf, hC⟩ := hK Y
+  exact IsBaseChangeMap.of_faithfullyFlat (hom_comp a f) (l' := (h0 Y).some.ρ hC f) (l'' := (h0 X).some.ρ hC (a ≫ f))
+    (fun x ↦ (hm x hC f).symm) (HK.faithfullyFlat f hf) ((h0 Y).some.isBaseChangeMap hC f) ((h0 X).some.isBaseChangeMap hC _)
 
 variable (P) in
 include HK hP hK in
